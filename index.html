@@ -42,7 +42,8 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .shell{display:none;flex-direction:column;min-height:100vh}
 .shell.active{display:flex}
 .topbar{background:var(--blue);color:#fff;padding:0 20px;height:54px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;flex-shrink:0}
-.topbar-logo{font-size:15px;font-weight:600;flex:1;line-height:1.3}
+.hamburger-btn{display:none;background:rgba(255,255,255,.18);border:none;color:#fff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;flex-shrink:0;align-items:center;justify-content:center}
+.topbar-logo{font-size:15px;font-weight:600;flex:1;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar-logo span{opacity:.8;font-weight:400;font-size:12px;display:block}
 .topbar-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;cursor:pointer;overflow:hidden;flex-shrink:0;position:relative}
 .topbar-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -55,18 +56,27 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .sidebar-brand .sb-badge{width:36px;height:36px;border-radius:9px;background:var(--sb-accent);display:flex;align-items:center;justify-content:center;color:#0e3b2b;font-weight:800;font-size:15px;flex-shrink:0}
 .sidebar-brand .sb-title{font-size:13px;font-weight:700;color:#fff;line-height:1.3}
 .sidebar-brand .sb-sub{font-size:10.5px;color:rgba(255,255,255,.55);margin-top:1px}
-.nav-tabs{display:flex;flex-direction:column;gap:2px;margin:0;background:linear-gradient(180deg,var(--sb-bg),var(--sb-bg2));border:none;border-radius:0;padding:0 10px 14px;position:fixed;left:0;top:0;bottom:0;width:220px;overflow-y:auto;z-index:60;box-shadow:2px 0 12px rgba(0,0,0,.12)}
-.nav-tab{flex:none;padding:11px 14px;text-align:left;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--sb-text);border-radius:8px;transition:all .15s;white-space:nowrap;min-width:0}
+.nav-tabs{display:flex;flex-direction:column;gap:2px;margin:0;background:linear-gradient(180deg,var(--sb-bg),var(--sb-bg2));border:none;border-radius:0;padding:0 10px 14px;position:fixed;left:0;top:0;bottom:0;width:220px;overflow-y:auto;z-index:220;box-shadow:2px 0 12px rgba(0,0,0,.12);transition:transform .25s ease}
+.nav-tab{flex:none;padding:13px 14px;text-align:left;font-size:14px;font-weight:500;cursor:pointer;color:var(--sb-text);border-radius:8px;transition:all .15s;white-space:nowrap;min-width:0}
 .nav-tab:hover:not(.active){background:rgba(255,255,255,.08);color:#fff}
 .nav-tab.active{background:var(--sb-accent);color:#06301f;font-weight:700}
 .topbar{margin-left:220px}
 .app-body{margin-left:220px}
-@media (max-width:760px){
-  .sidebar-brand{display:none}
-  .nav-tabs{position:static;flex-direction:row;width:auto;height:auto;border-radius:0;overflow-x:auto;overflow-y:visible;padding:6px;box-shadow:none}
-  .nav-tab{padding:10px 12px}
+.nav-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:210}
+.nav-backdrop.open{display:block}
+@media (max-width:900px){
+  .nav-tabs{transform:translateX(-100%)}
+  .nav-tabs.open{transform:translateX(0)}
   .topbar{margin-left:0}
   .app-body{margin-left:0}
+  .hamburger-btn{display:flex}
+}
+@media (max-width:600px){
+  .topbar{padding:0 10px;gap:8px}
+  .topbar-logo{font-size:12.5px}
+  .topbar-logo span{display:none}
+  .topbar-btn{padding:5px 8px;font-size:10.5px}
+  .topbar-avatar{width:30px;height:30px;font-size:11px}
 }
 .view{display:none}.view.active{display:block}
 /* profile */
@@ -154,7 +164,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .field{margin-bottom:12px}
 .field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
 .field label .req{color:var(--red)}
-.field input,.field select,.field textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--text);background:#fff;outline:none;transition:border-color .15s}
+.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:8px;font-family:'Sarabun',sans-serif;font-size:16px;color:var(--text);background:#fff;outline:none;transition:border-color .15s}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,115,232,.1)}
 .field textarea{resize:vertical;min-height:70px}
 .field.err input,.field.err select{border-color:var(--red)}
@@ -255,6 +265,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 <!-- APP SHELL -->
 <div class="shell" id="appShell">
   <div class="topbar">
+    <button class="hamburger-btn" onclick="toggleMobileNav()" aria-label="เมนู">☰</button>
     <div class="topbar-logo">ระบบบันทึกผลงานนักศึกษา<span>คณะเศรษฐศาสตร์และการลงทุน · มหาวิทยาลัยกรุงเทพ</span></div>
     <div style="position:relative">
       <div class="topbar-avatar" id="notifBell" onclick="toggleNotifPanel()" style="background:rgba(255,255,255,.15)">
@@ -269,6 +280,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
     <button class="topbar-btn" onclick="exportMyPDF()">📄 Export PDF</button>
     <button class="topbar-btn" onclick="doLogout()">ออกจากระบบ</button>
   </div>
+  <div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
   <div class="app-body">
     <div class="nav-tabs">
       <div class="sidebar-brand">
@@ -1890,8 +1902,10 @@ function showView(name){
     toast('กรุณากรอกข้อมูลส่วนตัวให้ครบถ้วนก่อน', 'error');
     name = 'profile';
   }
-   hideViews(); document.getElementById('view'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active'); document.querySelectorAll('.nav-tab').forEach(function(t,i){ t.classList.toggle('active',['dashboard','activities','certs','events','community','coop','appt','profile'][i]===name); }); }
+   hideViews(); document.getElementById('view'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active'); document.querySelectorAll('.nav-tab').forEach(function(t,i){ t.classList.toggle('active',['dashboard','activities','certs','events','community','coop','appt','profile'][i]===name); }); closeMobileNav(); }
 function hideViews(){ document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); }); }
+function toggleMobileNav(){ document.querySelector('.nav-tabs').classList.toggle('open'); document.getElementById('navBackdrop').classList.toggle('open'); }
+function closeMobileNav(){ document.querySelector('.nav-tabs').classList.remove('open'); document.getElementById('navBackdrop').classList.remove('open'); }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function setInitOrPic(picId,initId,url,init){ var pic=document.getElementById(picId); var initEl=document.getElementById(initId); var img=pic.querySelector('img'); if(img) img.remove(); if(url){ var i=document.createElement('img'); i.src=url; i.style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover'; pic.insertBefore(i,pic.firstChild); initEl.textContent=''; } else { initEl.textContent=init; } }
 function getInit(name){ var p=(name||'').trim().split(' '); return p.length>=2?p[0][0]+p[1][0]:(name||'').slice(0,2); }

@@ -38,25 +38,21 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .sidebar-brand .sb-badge{width:36px;height:36px;border-radius:9px;background:var(--sb-accent);display:flex;align-items:center;justify-content:center;color:#0e3b2b;font-weight:800;font-size:15px;flex-shrink:0}
 .sidebar-brand .sb-title{font-size:13px;font-weight:700;color:#fff;line-height:1.3}
 .sidebar-brand .sb-sub{font-size:10.5px;color:rgba(255,255,255,.55);margin-top:1px}
-.nav-tabs{display:flex;flex-direction:column;gap:2px;margin:0;background:linear-gradient(180deg,var(--sb-bg),var(--sb-bg2));border:none;border-radius:0;padding:0 10px 14px;position:fixed;left:0;top:0;bottom:0;width:220px;overflow-y:auto;z-index:60;box-shadow:2px 0 12px rgba(0,0,0,.12)}
-.nav-tab{padding:11px 14px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--sb-text);border-radius:8px;transition:all .15s;white-space:nowrap}
+.nav-tabs{display:flex;flex-direction:column;gap:2px;margin:0;background:linear-gradient(180deg,var(--sb-bg),var(--sb-bg2));border:none;border-radius:0;padding:0 10px 14px;position:fixed;left:0;top:0;bottom:0;width:220px;overflow-y:auto;z-index:220;box-shadow:2px 0 12px rgba(0,0,0,.12);transition:transform .25s ease}
+.nav-tab{padding:13px 14px;font-size:14px;font-weight:500;cursor:pointer;color:var(--sb-text);border-radius:8px;transition:background .15s,color .15s;white-space:nowrap}
 .nav-tab:hover:not(.active){background:rgba(255,255,255,.08);color:#fff}
 .nav-tab.active{background:var(--sb-accent);color:#06301f;font-weight:700}
-.nav-group{position:relative}
-.nav-tab-cat{display:flex;align-items:center;justify-content:space-between}
-.nav-dropdown{display:none;position:absolute;top:0;left:calc(100% + 6px);background:#fff;border:1px solid var(--border);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.25);min-width:190px;padding:5px;z-index:150}
-.nav-dropdown.open{display:block}
-.nav-drop-item{padding:8px 11px;font-size:12px;font-weight:500;color:var(--text);border-radius:7px;cursor:pointer;white-space:nowrap}
-.nav-drop-item:hover{background:var(--bg)}
-.nav-drop-item.active{background:var(--blue-lt);color:var(--blue);font-weight:600}
 .topbar{margin-left:220px}
 .app-body{margin-left:220px}
+.hamburger-btn{display:none;background:rgba(255,255,255,.12);border:none;color:#fff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;flex-shrink:0;align-items:center;justify-content:center}
+.nav-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:210}
+.nav-backdrop.open{display:block}
 @media (max-width:900px){
-  .sidebar-brand{display:none}
-  .nav-tabs{position:static;flex-direction:row;width:auto;height:auto;box-shadow:none;overflow-x:auto;overflow-y:visible;padding:6px;flex-wrap:wrap}
-  .nav-dropdown{left:0;top:calc(100% + 4px)}
+  .nav-tabs{transform:translateX(-100%)}
+  .nav-tabs.open{transform:translateX(0)}
   .topbar{margin-left:0}
   .app-body{margin-left:0}
+  .hamburger-btn{display:flex}
 }
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .15s,box-shadow .15s}
@@ -215,6 +211,7 @@ tr:hover td{background:#fafafa}
 <!-- SHELL -->
 <div class="shell" id="shell">
   <div class="topbar">
+    <button class="hamburger-btn" onclick="toggleMobileNav()" aria-label="เมนู">☰</button>
     <div class="topbar-title">Admin Dashboard<span>ระบบบันทึกผลงานนักศึกษา · มหาวิทยาลัยกรุงเทพ</span></div>
     <div class="admin-badge">ADMIN</div>
     <div style="position:relative">
@@ -232,6 +229,7 @@ tr:hover td{background:#fafafa}
     <button class="topbar-btn" onclick="exportCSV('certifications')">⬇ Cert</button>
     <button class="topbar-btn" onclick="doAdminLogout()">ออก</button>
   </div>
+  <div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
   <div class="app-body">
     <div class="nav-tabs">
       <div class="sidebar-brand">
@@ -1627,19 +1625,22 @@ function filterStu(){
 }
 
 function viewStudent(sid) {
+  if (!sid) { console.error('[viewStudent] missing studentId'); toast('ไม่พบรหัสนักศึกษา','error'); return; }
+  if (!adminToken) { console.error('[viewStudent] adminToken missing — not logged in?'); toast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่','error'); return; }
+  var stuModalEl = document.getElementById('stuModal');
+  if (!stuModalEl) { console.error('[viewStudent] #stuModal element not found in DOM'); return; }
   document.getElementById('stuModalTitle').textContent = 'กำลังโหลด...';
   document.getElementById('stuModalBody').innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)">⏳ กำลังโหลดข้อมูล...</div>';
-  var stuModalEl = document.getElementById('stuModal');
   document.body.appendChild(stuModalEl);
   stuModalEl.classList.add('open');
 
   google.script.run
     .withSuccessHandler(function(r) {
-      if (!r.success) { toast(r.message,'error'); return; }
+      if (!r || !r.success) { toast((r && r.message) || 'โหลดข้อมูลไม่สำเร็จ','error'); console.error('[viewStudent] adminGetStudentFull failed:', r); return; }
       var u = r.user;
       var sk = r.skill;
-      var acts = (allData.activities||[]).filter(function(a){ return a.studentId==sid; });
-      var certs = (allData.certifications||[]).filter(function(c){ return c.studentId==sid; });
+      var acts = ((allData && allData.activities) || []).filter(function(a){ return a.studentId==sid; });
+      var certs = ((allData && allData.certifications) || []).filter(function(c){ return c.studentId==sid; });
 
       document.getElementById('stuModalTitle').textContent = 'ข้อมูลนักศึกษา — ' + u.fullName;
 
@@ -1752,7 +1753,7 @@ function viewStudent(sid) {
       var pwResetBtn = document.getElementById('pwResetBtn');
       if (pwResetBtn) pwResetBtn.onclick = function() { closeModal('stuModal'); confirmReset(u.studentId, u.fullName); };
     })
-    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .withFailureHandler(function(e){ console.error('[viewStudent] network/API error:', e); toast((e && e.message) || 'เกิดข้อผิดพลาด','error'); })
     .adminGetStudentFull(adminToken, sid);
 }
 function switchStuTab(idx) {
@@ -2303,64 +2304,44 @@ function showView(name){
 // ================================================================
 //  NAV TABS — จัดหมวดหมู่เป็น dropdown เพื่อไม่ให้แถบเมนูล้นจอ
 // ================================================================
-var NAV_STRUCTURE = [
-  { label:'ภาพรวม', view:'dashboard' },
-  { label:'นักศึกษา', items:[
-      { label:'👥 นักศึกษา', view:'students' },
-      { label:'⭐ The Star', view:'star', onShow:function(){ renderStarTab(); } }
-  ]},
-  { label:'ผลงาน', items:[
-      { label:'🏃 กิจกรรม', view:'activities' },
-      { label:'🏅 Certification', view:'certs' }
-  ]},
-  { label:'ชุมชน', items:[
-      { label:'📢 Events', view:'events', onShow:function(){ loadAdminEvents(); } },
-      { label:'👥 Community', view:'community', onShow:function(){ loadAdminCommunity(); } }
-  ]},
-  { label:'สหกิจ', items:[
-      { label:'🏢 สถานประกอบการ', view:'coop', onShow:function(){ loadAdminCoop(); } },
-      { label:'👨‍🏫 อาจารย์สหกิจ', view:'coopTeacher', onShow:function(){ loadCoopTeachers(); } }
-  ]},
+// ===== แถบนำทาง — รายการเดียวแบนราบ (เลิกใช้ dropdown ซ้อน เพราะเสี่ยงพัง/มือถือใช้ยาก) =====
+var NAV_ITEMS = [
+  { label:'📊 ภาพรวม', view:'dashboard' },
+  { label:'👥 นักศึกษา', view:'students' },
+  { label:'⭐ The Star', view:'star', onShow:function(){ renderStarTab(); } },
+  { label:'🏃 กิจกรรม', view:'activities' },
+  { label:'🏅 Certification', view:'certs' },
+  { label:'📢 Events', view:'events', onShow:function(){ loadAdminEvents(); } },
+  { label:'👥 Community', view:'community', onShow:function(){ loadAdminCommunity(); } },
+  { label:'🏢 สหกิจ', view:'coop', onShow:function(){ loadAdminCoop(); } },
+  { label:'👨‍🏫 อาจารย์สหกิจ', view:'coopTeacher', onShow:function(){ loadCoopTeachers(); } },
   { label:'📅 นัดหมาย', view:'appt', onShow:function(){ loadApptView(); } },
-  { label:'ระบบ', items:[
-      { label:'📥 Import นักศึกษา', view:'import' },
-      { label:'👨‍🏫 อาจารย์ในคณะ', view:'teacherAccounts', onShow:function(){ loadTeacherAccountsView(); } }
-  ]}
+  { label:'📥 Import นักศึกษา', view:'import' },
+  { label:'👨‍🏫 อาจารย์ในคณะ', view:'teacherAccounts', onShow:function(){ loadTeacherAccountsView(); } }
 ];
 
 function renderNavTabs(){
   var bar = document.getElementById('navTabsBar');
   if (!bar) return;
-  var html = '';
-  NAV_STRUCTURE.forEach(function(cat, ci){
-    if (cat.view) {
-      html += '<div class="nav-tab" data-view="'+cat.view+'" onclick="navGo('+ci+')">'+cat.label+'</div>';
-    } else {
-      html += '<div class="nav-group">'+
-        '<div class="nav-tab nav-tab-cat" data-cat="'+ci+'" onclick="toggleNavDrop(event,'+ci+')">'+cat.label+' ▾</div>'+
-        '<div class="nav-dropdown" id="navDrop'+ci+'">'+
-          cat.items.map(function(it,ii){ return '<div class="nav-drop-item" data-view="'+it.view+'" onclick="navGo('+ci+','+ii+')">'+it.label+'</div>'; }).join('')+
-        '</div></div>';
-    }
-  });
-  bar.innerHTML = html;
+  bar.innerHTML = NAV_ITEMS.map(function(item, i){
+    return '<div class="nav-tab" data-view="'+item.view+'" onclick="navGo('+i+')">'+item.label+'</div>';
+  }).join('');
   setActiveNav('dashboard');
 }
-function toggleNavDrop(e, ci){
-  e.stopPropagation();
-  var id = 'navDrop'+ci;
-  document.querySelectorAll('.nav-dropdown').forEach(function(d){ if (d.id!==id) d.classList.remove('open'); });
-  document.getElementById(id).classList.toggle('open');
-}
-document.addEventListener('click', function(e){
-  if (!e.target.closest('.nav-group')) document.querySelectorAll('.nav-dropdown').forEach(function(d){ d.classList.remove('open'); });
-});
-function navGo(ci, ii){
-  var cat = NAV_STRUCTURE[ci];
-  var item = (ii!=null) ? cat.items[ii] : cat;
+function navGo(i){
+  var item = NAV_ITEMS[i];
+  if (!item) return;
   showView(item.view);
   if (item.onShow) item.onShow();
-  document.querySelectorAll('.nav-dropdown').forEach(function(d){ d.classList.remove('open'); });
+  closeMobileNav();
+}
+function toggleMobileNav(){
+  document.querySelector('.nav-tabs').classList.toggle('open');
+  document.getElementById('navBackdrop').classList.toggle('open');
+}
+function closeMobileNav(){
+  document.querySelector('.nav-tabs').classList.remove('open');
+  document.getElementById('navBackdrop').classList.remove('open');
 }
 // ===== Row-level "⋮" action menus =====
 // เมนูใช้ portal เดียวที่ position:fixed แนบกับ <body> โดยตรง เพื่อไม่ให้ถูกครอบตัดโดย
@@ -2393,12 +2374,6 @@ window.addEventListener('scroll', closeActionMenu, true);
 
 function setActiveNav(view){
   document.querySelectorAll('.nav-tab[data-view]').forEach(function(el){ el.classList.toggle('active', el.dataset.view===view); });
-  document.querySelectorAll('.nav-drop-item').forEach(function(el){ el.classList.toggle('active', el.dataset.view===view); });
-  document.querySelectorAll('.nav-group').forEach(function(grp){
-    var hasActive = grp.querySelector('.nav-drop-item.active');
-    var catBtn = grp.querySelector('.nav-tab-cat');
-    if (catBtn) catBtn.classList.toggle('active', !!hasActive);
-  });
 }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 function openModalTop(id){ var el=document.getElementById(id); document.body.appendChild(el); el.classList.add('open'); }
