@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบบันทึกผลงานนักศึกษา</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1a73e8;--blue-dk:#1558b0;--blue-lt:#e8f0fe;
+  --green:#0f9d58;--green-lt:#e6f4ea;
+  --red:#d93025;--red-lt:#fce8e6;
+  --amber:#f9ab00;--amber-lt:#fef7e0;
+  --purple:#7c3aed;--purple-lt:#ede9fe;
+  --teal:#00897b;--teal-lt:#e0f2f1;
+  --bg:#f1f3f4;--card:#fff;--border:#dadce0;
+  --text:#202124;--muted:#5f6368;--muted2:#80868b;
+  --radius:12px;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.7;min-height:100vh}
+.auth-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo .badge{width:54px;height:54px;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700;margin:0 auto 10px}
+.auth-logo h1{font-size:18px;font-weight:600;margin-bottom:3px}
+.auth-logo p{font-size:13px;color:var(--muted)}
+.auth-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:28px 24px;width:100%;max-width:420px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
+.auth-tab{flex:1;padding:9px;text-align:center;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.auth-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.role-tabs{display:flex;gap:8px;margin-bottom:16px;width:100%;max-width:420px}
+.role-tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;border-radius:10px;border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:all .15s}
+.role-tab.active{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+.role-tab:hover:not(.active){border-color:var(--blue)}
+.auth-section{display:none}.auth-section.active{display:block}
+.shell{display:none;flex-direction:column;min-height:100vh}
+.shell.active{display:flex}
+.topbar{background:var(--blue);color:#fff;padding:0 20px;height:54px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.topbar-logo{font-size:15px;font-weight:600;flex:1;line-height:1.3}
+.topbar-logo span{opacity:.8;font-weight:400;font-size:12px;display:block}
+.topbar-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;cursor:pointer;overflow:hidden;flex-shrink:0;position:relative}
+.topbar-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.topbar-btn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:5px 12px;border-radius:20px;font-family:'Sarabun',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap}
+.topbar-btn:hover{background:rgba(255,255,255,.25)}
+.app-body{max-width:900px;margin:0 auto;width:100%;padding:20px 14px 60px}
+/* ===== แถบนำทางด้านซ้าย (sidebar) โทนเขียวเข้ม แทนแท็บด้านบนแบบเดิม ===== */
+:root{ --sb-bg:#0e3b2b; --sb-bg2:#124a36; --sb-text:rgba(255,255,255,.72); --sb-text-active:#fff; --sb-accent:#22c55e; }
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}
+.sidebar-brand .sb-badge{width:36px;height:36px;border-radius:9px;background:var(--sb-accent);display:flex;align-items:center;justify-content:center;color:#0e3b2b;font-weight:800;font-size:15px;flex-shrink:0}
+.sidebar-brand .sb-title{font-size:13px;font-weight:700;color:#fff;line-height:1.3}
+.sidebar-brand .sb-sub{font-size:10.5px;color:rgba(255,255,255,.55);margin-top:1px}
+.nav-tabs{display:flex;flex-direction:column;gap:2px;margin:0;background:linear-gradient(180deg,var(--sb-bg),var(--sb-bg2));border:none;border-radius:0;padding:0 10px 14px;position:fixed;left:0;top:0;bottom:0;width:220px;overflow-y:auto;z-index:60;box-shadow:2px 0 12px rgba(0,0,0,.12)}
+.nav-tab{flex:none;padding:11px 14px;text-align:left;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--sb-text);border-radius:8px;transition:all .15s;white-space:nowrap;min-width:0}
+.nav-tab:hover:not(.active){background:rgba(255,255,255,.08);color:#fff}
+.nav-tab.active{background:var(--sb-accent);color:#06301f;font-weight:700}
+.topbar{margin-left:220px}
+.app-body{margin-left:220px}
+@media (max-width:760px){
+  .sidebar-brand{display:none}
+  .nav-tabs{position:static;flex-direction:row;width:auto;height:auto;border-radius:0;overflow-x:auto;overflow-y:visible;padding:6px;box-shadow:none}
+  .nav-tab{padding:10px 12px}
+  .topbar{margin-left:0}
+  .app-body{margin-left:0}
+}
+.view{display:none}.view.active{display:block}
+/* profile */
+.profile-header{display:flex;align-items:center;gap:16px;padding:18px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px}
+.profile-pic{width:72px;height:72px;border-radius:50%;background:var(--blue-lt);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--blue);flex-shrink:0;position:relative;overflow:hidden;cursor:pointer}
+.profile-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.profile-pic .overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;color:#fff;font-size:11px;text-align:center;flex-direction:column;gap:2px}
+.profile-pic:hover .overlay{display:flex}
+.profile-info h2{font-size:17px;font-weight:600;margin-bottom:2px}
+.profile-info p{font-size:13px;color:var(--muted)}
+.course-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:var(--blue-lt);color:var(--blue);margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stat-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.stat-num{font-size:24px;font-weight:700}
+.stat-label{font-size:11px;color:var(--muted)}
+.card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:18px 20px;margin-bottom:14px}
+.card-hd{font-size:15px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-hd-left{display:flex;align-items:center;gap:8px}
+.card-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.item-list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--bg);border-radius:9px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;border:1px solid transparent;transition:border-color .15s;cursor:pointer}
+.item:hover{border-color:var(--blue)}
+.item-body{flex:1;min-width:0}
+.item-title{font-size:14px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-meta{font-size:12px;color:var(--muted)}
+.item-actions{display:flex;gap:5px;flex-shrink:0}
+.type-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:4px}
+.tc{background:#fce8e6;color:#c5221f}.tp{background:var(--blue-lt);color:#1a73e8}
+.ts{background:var(--green-lt);color:#137333}.ta{background:var(--amber-lt);color:#b06000}
+.ti{background:var(--purple-lt);color:#6200ea}.to{background:#f1f3f4;color:var(--muted)}
+.cert-ic{background:#fff3cd;color:#856404}.cert-cfp{background:var(--purple-lt);color:var(--purple)}
+.cert-cfa{background:var(--blue-lt);color:var(--blue)}.cert-frm{background:var(--green-lt);color:var(--green)}
+.cert-other{background:#f1f3f4;color:var(--muted)}
+.status-active{background:var(--green-lt);color:var(--green)}
+.status-expired{background:var(--red-lt);color:var(--red)}
+.status-pending{background:var(--amber-lt);color:#b06000}
+/* events */
+.event-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.event-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:box-shadow .15s;cursor:pointer}
+.event-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.event-poster{width:100%;height:160px;object-fit:cover;background:var(--blue-lt);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--blue)}
+.event-poster img{width:100%;height:100%;object-fit:cover}
+.event-body{padding:14px}
+.event-cat{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:6px}
+.cat-competition{background:#fce8e6;color:#c5221f}
+.cat-seminar{background:var(--blue-lt);color:var(--blue)}
+.cat-workshop{background:var(--green-lt);color:var(--green)}
+.cat-internship{background:var(--purple-lt);color:var(--purple)}
+.cat-other{background:#f1f3f4;color:var(--muted)}
+.event-title{font-size:14px;font-weight:600;margin-bottom:4px;line-height:1.4}
+.event-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.event-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.event-count{font-size:12px;color:var(--muted)}
+.reg-badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:var(--green-lt);color:var(--green)}
+/* community */
+.post-grid{display:flex;flex-direction:column;gap:10px}
+.post-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:16px 18px;transition:border-color .15s}
+.post-card:hover{border-color:var(--blue)}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-lt);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.post-name{font-size:13px;font-weight:600}
+.post-time{font-size:11px;color:var(--muted)}
+.post-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.post-content{font-size:13px;color:var(--muted);margin-bottom:10px;white-space:pre-line}
+.post-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.post-tag{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--teal-lt);color:var(--teal)}
+.post-actions{display:flex;gap:10px;align-items:center}
+.like-btn{background:none;border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-family:'Sarabun',sans-serif;font-size:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px}
+.like-btn:hover,.like-btn.liked{background:var(--red-lt);border-color:var(--red);color:var(--red)}
+.reply-btn{background:none;border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-family:'Sarabun',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+.reply-btn:hover{border-color:var(--blue);color:var(--blue)}
+/* filter tabs */
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.filter-tab{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--muted);transition:all .15s}
+.filter-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+/* skills */
+.skill-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;background:var(--teal-lt);color:var(--teal);margin:2px}
+.lang-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;background:var(--purple-lt);color:var(--purple);margin:2px}
+/* forms */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:4px}
+.field label .req{color:var(--red)}
+.field input,.field select,.field textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--text);background:#fff;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,115,232,.1)}
+.field textarea{resize:vertical;min-height:70px}
+.field.err input,.field.err select{border-color:var(--red)}
+.errmsg{display:none;font-size:12px;color:var(--red);margin-top:3px}
+.field.err .errmsg{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.upload-box{border:1.5px dashed var(--border);border-radius:9px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;background:#fafafa}
+.upload-box:hover,.upload-box.has-file{border-style:solid;border-color:var(--green);background:var(--green-lt)}
+.upload-preview{max-height:120px;border-radius:7px;margin:6px auto 0;display:block}
+.btn{padding:8px 18px;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dk)}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--muted)}.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:#fff;border:1px solid var(--border);color:var(--red)}.btn-danger:hover{background:var(--red-lt)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-sm{padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue)}
+.icon-btn.del:hover{border-color:var(--red);color:var(--red)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);width:100%;max-width:540px;margin:auto}
+.modal-hd{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1;border-radius:var(--radius) var(--radius) 0 0}
+.modal-hd h3{font-size:15px;font-weight:600}
+.modal-close{width:28px;height:28px;border:none;background:none;cursor:pointer;font-size:18px;color:var(--muted);border-radius:6px}
+.modal-close:hover{background:var(--bg)}
+.modal-body{padding:18px}
+.modal-ft{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;border-radius:0 0 var(--radius) var(--radius)}
+.pw-banner{background:var(--amber-lt);border:1px solid var(--amber);border-radius:9px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:6px}
+.toast{padding:10px 14px;border-radius:9px;font-size:14px;font-weight:500;color:#fff;animation:tIn .2s ease;max-width:300px}
+.toast.success{background:var(--green)}.toast.error{background:var(--red)}.toast.info{background:var(--blue)}
+@keyframes tIn{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty p{font-size:14px;margin:8px 0 14px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.page-spin{text-align:center;padding:50px;color:var(--muted)}
+.page-spin .sp2{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
+.reply-box{background:var(--bg);border-radius:9px;padding:12px;margin-top:8px}
+.reply-item{padding:8px 0;border-bottom:.5px solid var(--border);font-size:13px}
+.reply-item:last-child{border-bottom:none}
+.reply-author{font-weight:600;font-size:12px;color:var(--blue)}
+.howknow-cb label{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:400;transition:all .15s;background:#fff}
+.howknow-cb label:hover{border-color:var(--blue);background:var(--blue-lt)}
+.howknow-cb input[type=checkbox]:checked+span,.howknow-cb label:has(input:checked){border-color:var(--blue);background:var(--blue-lt);color:var(--blue);font-weight:500}
+.howknow-cb input[type=checkbox]{accent-color:var(--blue);width:15px;height:15px;flex-shrink:0}
+</style>
+<script src="api-shim.js"></script>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-logo">
+    <div class="badge">BU</div>
+    <h1>ระบบบันทึกผลงานนักศึกษา</h1>
+    <p>คณะเศรษฐศาสตร์และการลงทุน · มหาวิทยาลัยกรุงเทพ</p>
+  </div>
+  <div class="role-tabs">
+    <div class="role-tab active">🎓 นักศึกษา</div>
+    <div class="role-tab" onclick="goToAdminLogin()">👔 คณาจารย์และเจ้าหน้าที่</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuth('login')">เข้าสู่ระบบ</div>
+      <div class="auth-tab" onclick="switchAuth('register')">สมัครสมาชิก</div>
+    </div>
+    <div class="auth-section active" id="sLogin">
+      <div class="field"><label>รหัสนักศึกษา</label><input type="text" id="loginId" placeholder="เช่น 1661308674" autocomplete="username"></div>
+      <div class="field"><label>รหัสผ่าน</label><input type="password" id="loginPw" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div id="loginErr" style="color:var(--red);font-size:13px;margin-bottom:10px;display:none"></div>
+      <button class="btn btn-primary" style="width:100%" id="loginBtn" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+    <div class="auth-section" id="sRegister">
+      <div class="field"><label>รหัสนักศึกษา <span class="req">*</span></label><input type="text" id="regId" placeholder="เช่น 1661308674"><div class="errmsg">กรุณากรอกรหัสนักศึกษา</div></div>
+      <div class="row2">
+        <div class="field"><label>ชื่อ <span class="req">*</span></label><input type="text" id="regFirst" placeholder="ชื่อ"><div class="errmsg">กรุณากรอกชื่อ</div></div>
+        <div class="field"><label>นามสกุล <span class="req">*</span></label><input type="text" id="regLast" placeholder="นามสกุล"><div class="errmsg">กรุณากรอกนามสกุล</div></div>
+      </div>
+      <div class="field"><label>อีเมล <span class="req">*</span></label><input type="email" id="regEmail" placeholder="student@bu.ac.th"><div class="errmsg">กรุณากรอกอีเมล</div></div>
+      <div class="row2">
+        <div class="field"><label>รหัสผ่าน <span class="req">*</span></label><input type="password" id="regPw" placeholder="อย่างน้อย 6 ตัว"><div class="errmsg">รหัสผ่านอย่างน้อย 6 ตัวอักษร</div></div>
+        <div class="field"><label>ยืนยันรหัสผ่าน <span class="req">*</span></label><input type="password" id="regPw2" placeholder="กรอกซ้ำ"><div class="errmsg">รหัสผ่านไม่ตรงกัน</div></div>
+      </div>
+      <div id="regErr" style="color:var(--red);font-size:13px;margin-bottom:10px;display:none"></div>
+      <button class="btn btn-success" style="width:100%" id="regBtn" onclick="doRegister()">สมัครสมาชิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="shell" id="appShell">
+  <div class="topbar">
+    <div class="topbar-logo">ระบบบันทึกผลงานนักศึกษา<span>คณะเศรษฐศาสตร์และการลงทุน · มหาวิทยาลัยกรุงเทพ</span></div>
+    <div style="position:relative">
+      <div class="topbar-avatar" id="notifBell" onclick="toggleNotifPanel()" style="background:rgba(255,255,255,.15)">
+        🔔<span id="notifBadge" style="display:none;position:absolute;top:-2px;right:-2px;background:#ea4335;color:#fff;border-radius:10px;font-size:10px;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px;">0</span>
+      </div>
+      <div id="notifPanel" style="display:none;position:fixed;top:58px;right:14px;width:320px;max-height:420px;overflow-y:auto;background:#fff;color:#202124;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:9999;">
+        <div style="padding:12px 14px;font-weight:700;font-size:13px;border-bottom:1px solid var(--border);">🔔 การแจ้งเตือน</div>
+        <div id="notifList" style="padding:8px;"></div>
+      </div>
+    </div>
+    <div class="topbar-avatar" id="topAvatar" onclick="showView('profile')"></div>
+    <button class="topbar-btn" onclick="exportMyPDF()">📄 Export PDF</button>
+    <button class="topbar-btn" onclick="doLogout()">ออกจากระบบ</button>
+  </div>
+  <div class="app-body">
+    <div class="nav-tabs">
+      <div class="sidebar-brand">
+        <div class="sb-badge">BU</div>
+        <div><div class="sb-title">ระบบบันทึกผลงานนักศึกษา</div><div class="sb-sub">Econ BU</div></div>
+      </div>
+      <div class="nav-tab active" onclick="showView('dashboard')">ภาพรวม</div>
+      <div class="nav-tab" onclick="showView('activities')">กิจกรรม</div>
+      <div class="nav-tab" onclick="showView('certs')">Certification</div>
+      <div class="nav-tab" onclick="showView('events');loadEvents()">📢 Events</div>
+      <div class="nav-tab" onclick="showView('community');loadCommunity()">👥 Community</div>
+      <div class="nav-tab" onclick="showView('coop');loadCoop()">🏢 สหกิจ</div>
+      <div class="nav-tab" onclick="showView('appt');initStuAppt()">📅 นัดหมายอาจารย์</div>
+      <div class="nav-tab" onclick="showView('profile')">ข้อมูลส่วนตัว</div>
+    </div>
+    <div class="page-spin" id="pageLoad" style="display:none"><div class="sp2"></div><div>กำลังโหลด...</div></div>
+
+    <!-- DASHBOARD -->
+    <div class="view" id="viewDashboard">
+      <div class="profile-header">
+        <div class="profile-pic" id="dashPic" onclick="showView('profile')">
+          <span id="dashInit"></span>
+          <div class="overlay">📷<span style="font-size:10px">เปลี่ยนรูป</span></div>
+        </div>
+        <div class="profile-info">
+          <h2 id="dashName"></h2>
+          <p id="dashSub"></p>
+          <div class="course-badge" id="dashCourse"></div>
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-left"><div class="card-icon" style="background:var(--green-lt)">🏃</div>กิจกรรมล่าสุด</div></div>
+        <div id="recentActs"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-left"><div class="card-icon" style="background:var(--purple-lt)">🏅</div>Certification ล่าสุด</div></div>
+        <div id="recentCerts"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITIES -->
+    <div class="view" id="viewActivities">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 style="font-size:16px;font-weight:600">กิจกรรมทั้งหมด</h2>
+        <button class="btn btn-primary btn-sm" onclick="openActModal()">+ เพิ่มกิจกรรม</button>
+      </div>
+      <div id="actListFull"></div>
+    </div>
+
+    <!-- CERTIFICATIONS -->
+    <div class="view" id="viewCerts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 style="font-size:16px;font-weight:600">Certification</h2>
+        <button class="btn btn-primary btn-sm" onclick="openCertModal()">+ เพิ่ม Certification</button>
+      </div>
+      <div id="certListFull"></div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="view" id="viewEvents">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h2 style="font-size:16px;font-weight:600">📢 กิจกรรม / การแข่งขัน</h2>
+      </div>
+      <div class="filter-tabs" id="evtTimeTabs" style="margin-bottom:8px">
+        <div class="filter-tab active" data-t="all" onclick="filterEventsTime('all')">ทั้งหมด</div>
+        <div class="filter-tab" data-t="upcoming" onclick="filterEventsTime('upcoming')">🔜 กำลังจะมาถึง</div>
+        <div class="filter-tab" data-t="past" onclick="filterEventsTime('past')">📁 ผ่านไปแล้ว</div>
+      </div>
+      <div class="filter-tabs" id="evtFilterTabs">
+        <div class="filter-tab active" onclick="filterEvents('')">ทั้งหมด</div>
+        <div class="filter-tab" onclick="filterEvents('การแข่งขัน')">🏆 การแข่งขัน</div>
+        <div class="filter-tab" onclick="filterEvents('สัมมนา/อบรม')">📚 สัมมนา/อบรม</div>
+        <div class="filter-tab" onclick="filterEvents('Workshop')">🛠 Workshop</div>
+        <div class="filter-tab" onclick="filterEvents('ฝึกงาน')">💼 ฝึกงาน</div>
+        <div class="filter-tab" onclick="filterEvents('อื่นๆ')">อื่นๆ</div>
+      </div>
+      <div class="event-grid" id="eventGrid"></div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="view" id="viewCommunity">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h2 style="font-size:16px;font-weight:600">👥 Community / หาทีม</h2>
+        <button class="btn btn-teal btn-sm" onclick="openPostModal()">+ โพสต์ใหม่</button>
+      </div>
+      <div class="filter-tabs">
+        <div class="filter-tab active" onclick="filterPosts('')">ทั้งหมด</div>
+        <div class="filter-tab" onclick="filterPosts('หาทีม')">🤝 หาทีม</div>
+        <div class="filter-tab" onclick="filterPosts('แนะนำตัว')">👤 แนะนำตัว</div>
+        <div class="filter-tab" onclick="filterPosts('ถาม-ตอบ')">💬 ถาม-ตอบ</div>
+        <div class="filter-tab" onclick="filterPosts('แชร์ความรู้')">📖 แชร์ความรู้</div>
+      </div>
+      <div class="post-grid" id="postGrid"></div>
+    </div>
+<!-- COOP -->
+<div class="view" id="viewCoop">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <h2 style="font-size:16px;font-weight:600">🏢 สหกิจศึกษา</h2>
+  </div>
+  <!-- tabs: บริษัท / สถานะของฉัน -->
+  <div class="filter-tabs" id="coopTabBar">
+    <div class="filter-tab active" onclick="switchCoopTab('companies')">🏢 สถานประกอบการ</div>
+    <div class="filter-tab" onclick="switchCoopTab('mystatus')">📋 สถานะของฉัน</div>
+  </div>
+  <!-- บริษัท -->
+  <div id="coopCompaniesView">
+    <div class="filter-tabs" id="coopStatusFilter">
+      <div class="filter-tab active" onclick="filterCompanies('')">ทั้งหมด</div>
+      <div class="filter-tab" onclick="filterCompanies('open')">🟢 เปิดรับ</div>
+      <div class="filter-tab" onclick="filterCompanies('closed')">🔴 ปิดรับ</div>
+    </div>
+    <div id="coopGrid"></div>
+  </div>
+  <!-- สถานะของฉัน -->
+  <div id="coopMyStatusView" style="display:none">
+    <div id="coopMyList"></div>
+  </div>
+</div>
+
+<!-- นัดหมายอาจารย์ (แยกจากสหกิจ) -->
+<div class="view" id="viewAppt">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <h2 style="font-size:16px;font-weight:600">📅 นัดหมายอาจารย์</h2>
+  </div>
+  <div class="card" style="padding:16px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">เลือกอาจารย์</div>
+    <select id="apptStuTeacherSel" onchange="stuLoadApptMonth()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)"></select>
+    <div style="display:flex;align-items:center;gap:10px;margin:12px 0 6px">
+      <button class="btn btn-outline btn-sm" onclick="stuApptChangeMonth(-1)">← เดือนก่อน</button>
+      <div style="font-weight:700;font-size:13px" id="stuApptMonthLabel"></div>
+      <button class="btn btn-outline btn-sm" onclick="stuApptChangeMonth(1)">เดือนถัดไป →</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px">คลิกช่องเวลาสีเขียว (ว่าง) เพื่อขอนัดหมาย — รอให้อาจารย์ตอบรับ</div>
+    <div style="overflow-x:auto"><table id="stuApptCalTable" style="font-size:11px;border-collapse:collapse;width:100%"></table></div>
+  </div>
+  <div class="card" style="padding:16px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">นัดหมายของฉัน</div>
+    <div id="stuApptMyList"></div>
+  </div>
+</div>
+
+<!-- MODAL: request appointment note -->
+<div class="modal-bg" id="apptNoteModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd"><h3>ขอนัดหมาย</h3><button class="modal-close" onclick="closeModal('apptNoteModal')">✕</button></div>
+    <div class="modal-body">
+      <p id="apptNoteInfo" style="font-size:13px;margin-bottom:10px"></p>
+      <div class="field"><label>หมายเหตุ (เรื่องที่ต้องการปรึกษา)</label><input type="text" id="apptNoteInput" placeholder="เช่น ปรึกษาเรื่องหนังสือส่งตัว"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('apptNoteModal')">ยกเลิก</button>
+      <button class="btn btn-success btn-sm" id="apptNoteSaveBtn" onclick="doRequestAppointment()">ส่งคำขอนัดหมาย</button>
+    </div>
+  </div>
+</div>
+
+    <!-- PROFILE -->
+    <div class="view" id="viewProfile">
+      <div class="pw-banner" id="pwBanner" style="display:none">
+        ⚠️ กรุณาเปลี่ยนรหัสผ่านก่อนใช้งาน
+        <button class="btn btn-sm btn-outline" style="margin-left:auto" onclick="openChangePw()">เปลี่ยนรหัสผ่าน</button>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-left"><div class="card-icon" style="background:var(--blue-lt)">👤</div>ข้อมูลส่วนตัว</div></div>
+        <div style="text-align:center;margin-bottom:18px">
+          <div class="profile-pic" id="profPic" style="width:90px;height:90px;font-size:32px;margin:0 auto 8px" onclick="document.getElementById('profFileIn').click()">
+            <span id="profInit"></span>
+            <div class="overlay">📷<span style="font-size:10px">อัพโหลดรูป</span></div>
+          </div>
+          <input type="file" id="profFileIn" accept="image/*" style="display:none" onchange="handleProfUpload(this)">
+          <div style="font-size:12px;color:var(--muted)">คลิกที่รูปเพื่ออัพโหลด (JPG/PNG ไม่เกิน 5MB)</div>
+          <div id="profUploadStatus" style="font-size:13px;margin-top:4px;color:var(--muted)"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>ชื่อ-นามสกุล <span class="req">*</span></label><input type="text" id="pName"></div>
+          <div class="field"><label>ชื่อเล่น</label><input type="text" id="pNick" placeholder="ชื่อเล่น"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>รหัสนักศึกษา</label><input type="text" id="pId" disabled style="background:#f8f9fa"></div>
+          <div class="field"><label>หลักสูตร</label>
+            <select id="pCourse">
+              <option value="">-- เลือกหลักสูตร --</option>
+              <option>หลักสูตรเศรษฐศาสตร์</option>
+              <option>หลักสูตรการวางแผนการเงินและการลงทุน</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>ชั้นปี (คำนวณจากรหัสนักศึกษาอัตโนมัติ)</label><input type="text" id="pYear" disabled style="background:#f8f9fa"></div>
+          <div class="field"><label>โรงเรียนที่จบ</label><input type="text" id="pSchool" placeholder="ชื่อโรงเรียน"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>เบอร์โทร</label><input type="tel" id="pPhone" placeholder="081-234-5678"></div>
+          <div class="field"><label>อีเมล</label><input type="email" id="pEmail"></div>
+        </div>
+        <div class="field">
+          <label>ช่องทางที่รู้จักมหาวิทยาลัยกรุงเทพ <span class="req">*</span></label>
+          <div id="pHowKnowGroup" class="howknow-cb" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="เพื่อน / รุ่นพี่แนะนำ">เพื่อน / รุ่นพี่แนะนำ</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="ผู้ปกครองแนะนำ">ผู้ปกครองแนะนำ</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="ครู / อาจารย์แนะนำ">ครู / อาจารย์แนะนำ</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="Social Media (Facebook, Instagram, TikTok ฯลฯ)">Social Media (Facebook, Instagram, TikTok ฯลฯ)</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="เว็บไซต์มหาวิทยาลัย">เว็บไซต์มหาวิทยาลัย</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="งาน Open House / นิทรรศการการศึกษา">งาน Open House / นิทรรศการการศึกษา</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="ป้ายโฆษณา / Billboard">ป้ายโฆษณา / Billboard</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="โทรทัศน์ / วิทยุ">โทรทัศน์ / วิทยุ</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="ศิษย์เก่า">ศิษย์เก่า</label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400;cursor:pointer"><input type="checkbox" name="howKnow" value="อื่นๆ">อื่นๆ</label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" onclick="openChangePw()">🔑 เปลี่ยนรหัสผ่าน</button>
+          <button class="btn btn-primary" onclick="saveProfile()">บันทึกข้อมูล</button>
+        </div>
+      </div>
+      <!-- SKILLS CARD -->
+      <div class="card">
+        <div class="card-hd"><div class="card-hd-left"><div class="card-icon" style="background:var(--teal-lt)">🌐</div>ทักษะ / ภาษา</div></div>
+        <div class="row2">
+          <div class="field"><label>ระดับภาษาอังกฤษ</label>
+            <select id="skEng">
+              <option value="">-- เลือก --</option>
+              <option>Beginner (A1-A2)</option><option>Intermediate (B1-B2)</option>
+              <option>Advanced (C1-C2)</option><option>Native / Bilingual</option>
+            </select>
+          </div>
+          <div class="field"><label>ภาษาที่สาม</label>
+            <select id="skLang3">
+              <option value="">-- ไม่มี --</option>
+              <option>ภาษาจีน (中文)</option><option>ภาษาญี่ปุ่น (日本語)</option>
+              <option>ภาษาเกาหลี (한국어)</option><option>ภาษาฝรั่งเศส</option>
+              <option>ภาษาเยอรมัน</option><option>ภาษาสเปน</option>
+              <option>ภาษาอาหรับ</option><option>อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>ระดับภาษาที่สาม</label>
+            <select id="skLang3Lv">
+              <option value="">-- เลือก --</option>
+              <option>พอสื่อสารได้</option><option>ปานกลาง</option><option>เชี่ยวชาญ</option>
+            </select>
+          </div>
+          <div class="field"><label>Line ID (สำหรับ Community)</label><input type="text" id="skLine" placeholder="@yourlineid"></div>
+        </div>
+        <div class="field"><label>ทักษะพิเศษ (คั่นด้วยจุลภาค)</label><input type="text" id="skSkills" placeholder="เช่น Python, Excel, ทำกราฟิก, พูดต่อหน้าคน"></div>
+        <div class="field"><label>ความสนใจ / อยากร่วมกิจกรรมประเภทไหน</label><input type="text" id="skInterests" placeholder="เช่น แข่งหุ้น, debate, startup pitch"></div>
+        <div class="btn-row">
+          <button class="btn btn-teal" onclick="saveSkills()">บันทึกทักษะ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Activity (เหมือนเดิม) -->
+<div class="modal-bg" id="actModal">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="actModalTitle">เพิ่มกิจกรรม</h3><button class="modal-close" onclick="closeActModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editActId">
+      <div class="field"><label>ประเภทกิจกรรม <span class="req">*</span></label>
+        <select id="actType">
+          <option value="">-- เลือกประเภท --</option>
+          <option>การแข่งขัน (Competition)</option><option>เข้าร่วมกิจกรรม (Participation)</option>
+          <option>หลักสูตรระยะสั้น / อบรม (Short Course)</option><option>ได้รับรางวัล (Award)</option>
+          <option>ฝึกงาน / สหกิจศึกษา (Internship)</option><option>อื่นๆ (Other)</option>
+        </select>
+      </div>
+      <div class="field"><label>ชื่อกิจกรรม <span class="req">*</span></label><input type="text" id="actName" placeholder="ระบุชื่อกิจกรรม"></div>
+      <div class="field"><label>หน่วยงานที่จัด <span class="req">*</span></label><input type="text" id="actOrg" placeholder="เช่น มหาวิทยาลัยกรุงเทพ, ตลท."></div>
+      <div class="row2">
+        <div class="field"><label>ระดับกิจกรรม</label>
+          <select id="actLevel">
+            <option value="">-- ไม่ระบุ --</option>
+            <option>ระดับคณะ / มหาวิทยาลัย</option><option>ระดับภูมิภาค / จังหวัด</option>
+            <option>ระดับประเทศ</option><option>ระดับนานาชาติ / อาเซียน</option>
+          </select>
+        </div>
+        <div class="field"><label>รางวัลที่ได้รับ</label>
+          <select id="actAward">
+            <option value="">-- ไม่มี / ไม่ระบุ --</option>
+            <option>รางวัลชนะเลิศ / อันดับที่ 1</option><option>รางวัลรองชนะเลิศ / อันดับที่ 2</option>
+            <option>รางวัลอันดับที่ 3</option><option>รางวัลชมเชย</option>
+            <option>รางวัลพิเศษ (Special Award)</option><option>ประกาศนียบัตร / Certificate</option><option>อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>สถานะ</label>
+          <select id="actStatus">
+            <option value="เสร็จสิ้นแล้ว">✅ เสร็จสิ้นแล้ว</option>
+            <option value="กำลังดำเนินการ">🕐 กำลังดำเนินการ (เช่น กำลังแข่งขันอยู่)</option>
+          </select>
+        </div>
+        <div class="field"><label>อาจารย์ที่ปรึกษา (ถ้ามี)</label><input type="text" id="actAdvisor" placeholder="ชื่ออาจารย์ที่ปรึกษา"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>วันที่เริ่ม</label><input type="date" id="actStart"></div>
+        <div class="field"><label>วันที่สิ้นสุด</label><input type="date" id="actEnd"></div>
+      </div>
+      <div class="field"><label>สถานที่</label><input type="text" id="actLoc" placeholder="เช่น Convention Hall BU / ออนไลน์"></div>
+      <div class="field">
+        <label>รูปภาพกิจกรรม</label>
+        <div class="upload-box" id="actUpBox" onclick="document.getElementById('actFileIn').click()">
+          <div id="actUpPh" style="font-size:13px;color:var(--muted)">📷 คลิกเพื่อเลือกรูป</div>
+          <img id="actUpPrev" class="upload-preview" style="display:none">
+          <div style="font-size:12px;color:var(--green);margin-top:4px;display:none" id="actUpName"></div>
+        </div>
+        <input type="file" id="actFileIn" accept="image/*" style="display:none" onchange="handleActPhoto(this)">
+      </div>
+      <input type="hidden" id="actPendB64"><input type="hidden" id="actPendMime"><input type="hidden" id="actPendName">
+      <div class="field">
+        <label>👥 เพื่อนร่วมทีม (ถ้ามี)</label>
+        <input type="text" id="actTeammateSearch" placeholder="พิมพ์ชื่อ หรือ รหัสนักศึกษา เพื่อค้นหา..." oninput="handleTeammateSearch(this.value)" autocomplete="off">
+        <div id="actTeammateResults" style="display:none;border:1px solid var(--border);border-radius:8px;margin-top:4px;max-height:160px;overflow-y:auto;background:#fff;"></div>
+        <div id="actTeammateChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+      </div>
+      <div class="field"><label>เพื่อนร่วมทีมอื่นๆ (ถ้าไม่มีในระบบ)</label><input type="text" id="actTeammateNote" placeholder="เช่น ชื่อเพื่อนจากคณะอื่น, พิมพ์คั่นด้วยจุลภาค"></div>
+      <div class="field"><label>รายละเอียดเพิ่มเติม</label><textarea id="actDetail" placeholder="บทบาท ผลงาน หรือข้อมูลอื่นๆ"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeActModal()">ยกเลิก</button>
+      <button class="btn btn-primary btn-sm" id="actSaveBtn" onclick="doSaveAct()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Certification (เหมือนเดิม) -->
+<div class="modal-bg" id="certModal">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="certModalTitle">เพิ่ม Certification</h3><button class="modal-close" onclick="closeCertModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editCertId">
+      <div class="row2">
+        <div class="field"><label>ประเภท Certification <span class="req">*</span></label>
+          <select id="certType">
+            <option value="">-- เลือกประเภท --</option>
+            <optgroup label="IC License (ก.ล.ต.)">
+              <option>IC Plain (P1) - ตราสารทั่วไป</option>
+              <option>IC Complex 2 (P1+P2) - ตราสารซับซ้อน</option>
+              <option>IC Complex 3 (P1+P3) - สัญญาซื้อขายล่วงหน้า</option>
+            </optgroup>
+            <optgroup label="การวางแผนการเงิน CFP/AFPT (TFPA)">
+              <option>CFP ชุดวิชาที่ 1 - พื้นฐานการวางแผนการเงิน ภาษี และจรรยาบรรณ</option>
+              <option>CFP ชุดวิชาที่ 2 - การวางแผนการลงทุน</option>
+              <option>CFP ชุดวิชาที่ 3 - การวางแผนการประกันภัย</option>
+              <option>CFP ชุดวิชาที่ 4 - การวางแผนเพื่อวัยเกษียณ</option>
+              <option>CFP ชุดวิชาที่ 5 - การวางแผนภาษีและมรดก</option>
+              <option>CFP ชุดวิชาที่ 6 - การจัดทำแผนการเงิน</option>
+              <option>CFP® (Certified Financial Planner) - ครบทุกชุดวิชา</option>
+              <option>AFPT™ (Associate Financial Planner Thailand)</option>
+            </optgroup>
+            <optgroup label="คุณวุฒิวิชาชีพอื่น">
+              <option>CFA Level 1</option><option>CFA Level 2</option><option>CFA Level 3</option>
+              <option>FRM Part 1</option><option>FRM Part 2</option>
+              <option>CISA</option><option>CPA (ผู้สอบบัญชีรับอนุญาต)</option>
+              <option>อื่นๆ (ระบุในชื่อ)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field"><label>ชื่อ / ชื่อเต็ม <span class="req">*</span></label><input type="text" id="certName" placeholder="เช่น CFP® Certificate"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>เลขที่ใบอนุญาต</label><input type="text" id="certLicNo" placeholder="เช่น IC-12345"></div>
+        <div class="field"><label>ออกโดย (หน่วยงาน)</label><input type="text" id="certIssuedBy" placeholder="เช่น ก.ล.ต., TFPA"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>วันที่ได้รับ</label><input type="date" id="certIssuedDate"></div>
+        <div class="field"><label>วันหมดอายุ</label><input type="date" id="certExpiryDate"></div>
+      </div>
+      <div class="field"><label>สถานะ</label>
+        <select id="certStatus">
+          <option value="">-- เลือกสถานะ --</option>
+          <option>ยังไม่หมดอายุ (Active)</option><option>หมดอายุแล้ว (Expired)</option>
+          <option>อยู่ระหว่างต่ออายุ (Pending Renewal)</option><option>ไม่มีวันหมดอายุ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>รูปใบ Certification</label>
+        <div class="upload-box" id="certUpBox" onclick="document.getElementById('certFileIn').click()">
+          <div id="certUpPh" style="font-size:13px;color:var(--muted)">📄 คลิกเพื่อเลือกรูปใบ Cert</div>
+          <img id="certUpPrev" class="upload-preview" style="display:none">
+          <div style="font-size:12px;color:var(--green);margin-top:4px;display:none" id="certUpName"></div>
+        </div>
+        <input type="file" id="certFileIn" accept="image/*" style="display:none" onchange="handleCertPhoto(this)">
+      </div>
+      <input type="hidden" id="certPendB64"><input type="hidden" id="certPendMime"><input type="hidden" id="certPendName">
+      <div class="field"><label>หมายเหตุ</label><textarea id="certDetail" placeholder="ข้อมูลเพิ่มเติม เช่น สถานที่สอบ คะแนน"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeCertModal()">ยกเลิก</button>
+      <button class="btn btn-primary btn-sm" id="certSaveBtn" onclick="doSaveCert()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Activity Detail -->
+<div class="modal-bg" id="actDetailModal">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="actDetailTitle">รายละเอียดกิจกรรม</h3><button class="modal-close" onclick="document.getElementById('actDetailModal').classList.remove('open')">✕</button></div>
+    <div class="modal-body" id="actDetailBody"></div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('actDetailModal').classList.remove('open')">ปิด</button>
+      <button class="btn btn-primary btn-sm" id="actDetailEditBtn">✏️ แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Cert Detail -->
+<div class="modal-bg" id="certDetailModal">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="certDetailTitle">รายละเอียด Certification</h3><button class="modal-close" onclick="document.getElementById('certDetailModal').classList.remove('open')">✕</button></div>
+    <div class="modal-body" id="certDetailBody"></div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('certDetailModal').classList.remove('open')">ปิด</button>
+      <button class="btn btn-primary btn-sm" id="certDetailEditBtn">✏️ แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Event Detail -->
+<div class="modal-bg" id="eventDetailModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-hd"><h3 id="evtDetailTitle">รายละเอียดกิจกรรม</h3><button class="modal-close" onclick="closeModal('eventDetailModal')">✕</button></div>
+    <div class="modal-body" id="evtDetailBody"></div>
+    <div class="modal-ft" id="evtDetailFt"></div>
+  </div>
+</div>
+
+<!-- MODAL: Event Register -->
+<div class="modal-bg" id="evtRegModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hd"><h3>สมัครเข้าร่วมกิจกรรม</h3><button class="modal-close" onclick="closeModal('evtRegModal')">✕</button></div>
+    <div class="modal-body">
+      <div id="evtRegName" style="font-size:14px;font-weight:600;margin-bottom:14px;color:var(--blue)"></div>
+      <input type="hidden" id="evtRegId">
+      <div class="field"><label>Line ID ของคุณ (สำหรับประสานงาน)</label><input type="text" id="evtRegLine" placeholder="@yourlineid"></div>
+      <div class="field"><label>หมายเหตุ / แนะนำตัวสั้นๆ</label><textarea id="evtRegNote" placeholder="บอกเล่าทักษะหรือความสนใจของคุณ" style="min-height:80px"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('evtRegModal')">ยกเลิก</button>
+      <button class="btn btn-success btn-sm" id="evtRegBtn" onclick="doRegisterEvent()">✅ ยืนยันสมัคร</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Community Post -->
+<div class="modal-bg" id="postModal">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="postModalTitle">โพสต์ใหม่</h3><button class="modal-close" onclick="closeModal('postModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editPostId">
+      <div class="field"><label>หมวดหมู่ <span class="req">*</span></label>
+        <select id="postCat">
+          <option value="">-- เลือกหมวดหมู่ --</option>
+          <option>หาทีม</option><option>แนะนำตัว</option><option>ถาม-ตอบ</option><option>แชร์ความรู้</option>
+        </select>
+      </div>
+      <div class="field"><label>หัวข้อ <span class="req">*</span></label><input type="text" id="postTitle" placeholder="เช่น หาทีมแข่ง CFA Challenge 2025"></div>
+      <div class="field"><label>เนื้อหา <span class="req">*</span></label><textarea id="postContent" placeholder="อธิบายสิ่งที่ต้องการ ทักษะที่มี ฯลฯ" style="min-height:100px"></textarea></div>
+      <div class="row2">
+        <div class="field"><label>ทักษะ/จุดเด่น (คั่นด้วยจุลภาค)</label><input type="text" id="postSkills" placeholder="Python, Excel, Finance"></div>
+        <div class="field"><label>ภาษาที่ใช้ได้ (คั่นด้วยจุลภาค)</label><input type="text" id="postLangs" placeholder="ไทย, English, 中文"></div>
+      </div>
+      <div class="field"><label>Line ID (สำหรับติดต่อ)</label><input type="text" id="postLine" placeholder="@yourlineid"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('postModal')">ยกเลิก</button>
+      <button class="btn btn-teal btn-sm" id="postSaveBtn" onclick="doSavePost()">โพสต์</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Community Detail + Replies -->
+<div class="modal-bg" id="postDetailModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-hd"><h3 id="postDetailTitle">รายละเอียด</h3><button class="modal-close" onclick="closeModal('postDetailModal')">✕</button></div>
+    <div class="modal-body" id="postDetailBody"></div>
+    <div class="modal-ft" id="postDetailFt"></div>
+  </div>
+</div>
+
+<!-- MODAL: Coop Detail -->
+<div class="modal-bg" id="coopDetailModal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-hd"><h3 id="coopDetailTitle">รายละเอียด</h3><button class="modal-close" onclick="closeModal('coopDetailModal')">✕</button></div>
+    <div class="modal-body" id="coopDetailBody"></div>
+    <div class="modal-ft" id="coopDetailFt"></div>
+  </div>
+</div>
+
+<!-- MODAL: Coop Apply -->
+<div class="modal-bg" id="coopApplyModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-hd">
+      <h3>📋 ใบสมัครสหกิจศึกษา</h3>
+      <button class="modal-close" onclick="closeModal('coopApplyModal')">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:75vh;overflow-y:auto;">
+      <input type="hidden" id="coopApplyId">
+      <div id="coopApplyCompanyName" style="font-size:14px;font-weight:700;color:var(--blue);margin-bottom:16px;padding:10px 14px;background:var(--blue-lt);border-radius:8px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div class="field"><label>ชื่อ</label><input type="text" id="caFirstName" placeholder="ชื่อ"></div>
+        <div class="field"><label>นามสกุล</label><input type="text" id="caLastName" placeholder="นามสกุล"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div class="field"><label>ชื่อเล่น</label><input type="text" id="caNickname" placeholder="ชื่อเล่น"></div>
+        <div class="field"><label>ชั้นปี</label><input type="text" id="caYear" disabled style="background:#f8f9fa"></div>
+        <div class="field"><label>รหัสนักศึกษา</label><input type="text" id="caStudentId" readonly style="background:#f5f5f5;color:var(--muted)"></div>
+      </div>
+      <div class="field"><label>ทักษะ / Skills</label><textarea id="caSkills" style="min-height:60px;" placeholder="เช่น Python, Excel, Financial Modeling"></textarea></div>
+      <div class="field"><label>ใบอนุญาต / Certification</label><textarea id="caCerts" style="min-height:60px;" placeholder="เช่น CFP, CFA Level 1, TOEIC 750"></textarea></div>
+      <div class="field"><label>กิจกรรม / ประสบการณ์</label><textarea id="caActivities" style="min-height:70px;" placeholder="กิจกรรมที่เคยเข้าร่วมหรือรับผิดชอบ"></textarea></div>
+      <div class="field"><label>รางวัล / ผลงานเด่น</label><textarea id="caAwards" style="min-height:60px;" placeholder="รางวัลหรือผลงานที่ภาคภูมิใจ"></textarea></div>
+      <div class="field"><label>หมายเหตุ / แนะนำตัวสั้นๆ</label><textarea id="coopApplyNote" style="min-height:70px;" placeholder="เช่น สนใจด้านการเงินระหว่างประเทศ มีความมุ่งมั่น..."></textarea></div>
+      <div class="field">
+        <label>แนบ Resume / เรซูเม่ (PDF, ถ้ามี)</label>
+        <div class="upload-box" id="resumeUpBox" onclick="document.getElementById('resumeFileIn').click()" style="min-height:60px;">
+          <div id="resumeUpPh" style="font-size:12px;color:var(--muted)">📎 คลิกเลือกไฟล์ PDF</div>
+          <div id="resumeUpName" style="font-size:12px;font-weight:600;display:none;"></div>
+        </div>
+        <input type="file" id="resumeFileIn" accept=".pdf,application/pdf" style="display:none" onchange="handleResumeFile(this)">
+        <input type="hidden" id="resumePendB64"><input type="hidden" id="resumePendMime"><input type="hidden" id="resumePendName">
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('coopApplyModal')">ยกเลิก</button>
+      <button class="btn btn-success btn-sm" id="coopApplyBtn" onclick="doApplyCoop()">📤 ยืนยันสมัครสหกิจ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Coop Document Steps -->
+<div class="modal-bg" id="coopDocStepsModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-hd">
+      <h3>📑 ขั้นตอนเอกสารสหกิจ</h3>
+      <button class="modal-close" onclick="closeModal('coopDocStepsModal')">✕</button>
+    </div>
+    <div class="modal-body" style="max-height:75vh;overflow-y:auto;">
+      <input type="hidden" id="coopDocStepsAppId">
+      <div id="coopDocStepsList"></div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-outline btn-sm" onclick="closeModal('coopDocStepsModal')">ปิด</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Change Password -->
+<div class="modal-bg" id="pwModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd"><h3>เปลี่ยนรหัสผ่าน</h3><button class="modal-close" onclick="document.getElementById('pwModal').classList.remove('open')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>รหัสผ่านเดิม</label><input type="password" id="oldPw"></div>
+      <div class="field"><label>รหัสผ่านใหม่ (อย่างน้อย 6 ตัว)</label><input type="password" id="newPw"></div>
+      <div class="field"><label>ยืนยันรหัสผ่านใหม่</label><input type="password" id="newPw2"></div>
+      <div id="pwErr" style="color:var(--red);font-size:13px;display:none;margin-top:6px"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('pwModal').classList.remove('open')">ยกเลิก</button>
+      <button class="btn btn-primary btn-sm" id="pwSaveBtn" onclick="doChangePw()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+var SK = 'bu_stu_sess';
+var session = null;
+var myData  = null;
+var mySkillProfile = null;
+var allEvents = [];
+var allPosts = [];
+var CLOUDINARY_CLOUD  = 'dsr9rcgr5';
+var CLOUDINARY_PRESET = 'bu-econ';
+
+var ACT_CLS = {
+  'การแข่งขัน (Competition)':'tc','เข้าร่วมกิจกรรม (Participation)':'tp',
+  'หลักสูตรระยะสั้น / อบรม (Short Course)':'ts','ได้รับรางวัล (Award)':'ta',
+  'ฝึกงาน / สหกิจศึกษา (Internship)':'ti'
+};
+var CERT_CLS_MAP = {'IC':'cert-ic','CFP':'cert-cfp','CFA':'cert-cfa','FRM':'cert-frm'};
+var EVT_CAT_CLS = {'การแข่งขัน':'cat-competition','สัมมนา/อบรม':'cat-seminar','Workshop':'cat-workshop','ฝึกงาน':'cat-internship'};
+
+window.onload = function() {
+  var s = null;
+  try { s = localStorage.getItem(SK); } catch(e) {}
+  if (!s) s = sessionStorage.getItem(SK);
+  if (s) { try { session = JSON.parse(s); } catch(e){} }
+  if (session && session.token) { showApp(); loadData(); }
+  else showAuth();
+};
+
+// ===== AUTH (เหมือนเดิม) =====
+function switchAuth(t) {
+  document.querySelectorAll('.auth-tab').forEach(function(el,i){ el.classList.toggle('active',(t==='login'&&i===0)||(t==='register'&&i===1)); });
+  document.getElementById('sLogin').classList.toggle('active', t==='login');
+  document.getElementById('sRegister').classList.toggle('active', t==='register');
+}
+function goToAdminLogin(){
+  var base = window.location.href.split('?')[0];
+  window.location.href = base + '?page=admin';
+}
+function doLogin() {
+  var id=v('loginId'), pw=v('loginPw');
+  var err=document.getElementById('loginErr'); err.style.display='none';
+  if(!id||!pw){ err.textContent='กรุณากรอกข้อมูลให้ครบ'; err.style.display='block'; return; }
+  setLoad('loginBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){ setLoad('loginBtn',false); if(r.success){ saveSession(r); showApp(); loadData(); } else { err.textContent=r.message; err.style.display='block'; } })
+    .withFailureHandler(function(e){ setLoad('loginBtn',false); err.textContent=e.message; err.style.display='block'; })
+    .login(id,pw);
+}
+function doRegister() {
+  var fid=v('regId'), fname=v('regFirst'), lname=v('regLast'), email=v('regEmail'), pw=v('regPw'), pw2=v('regPw2');
+  var ok=true;
+  [['regId',fid.length>=5],['regFirst',fname.length>0],['regLast',lname.length>0],['regEmail',email.length>0],['regPw',pw.length>=6],['regPw2',pw===pw2]].forEach(function(f){
+    var el=document.getElementById(f[0]); var wrap=el.closest('.field');
+    if(!f[1]){ wrap.classList.add('err'); ok=false; } else wrap.classList.remove('err');
+  });
+  var err=document.getElementById('regErr'); err.style.display='none';
+  if(!ok){ err.textContent='กรุณากรอกข้อมูลให้ครบ'; err.style.display='block'; return; }
+  setLoad('regBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){ setLoad('regBtn',false); if(r.success){ saveSession(r); showApp(); loadData(); } else { err.textContent=r.message; err.style.display='block'; } })
+    .withFailureHandler(function(e){ setLoad('regBtn',false); err.textContent=e.message; err.style.display='block'; })
+    .register({ studentId:fid, password:pw, fullName:fname+' '+lname, email:email });
+}
+function doLogout() { try{localStorage.removeItem(SK);}catch(e){} sessionStorage.removeItem(SK); session=null; myData=null; showAuth(); }
+function saveSession(r){ session={token:r.token,studentId:r.studentId,fullName:r.fullName}; try{localStorage.setItem(SK,JSON.stringify(session));}catch(e){} sessionStorage.setItem(SK,JSON.stringify(session)); }
+function showAuth(){ document.getElementById('authWrap').style.display='flex'; document.getElementById('appShell').classList.remove('active'); }
+function showApp(){ document.getElementById('authWrap').style.display='none'; document.getElementById('appShell').classList.add('active'); startNotifPolling(); }
+
+// ===== NOTIFICATIONS =====
+var notifPollTimer = null;
+var notifItems = [];
+function notifKey(suffix){ return 'notif_'+suffix+'_'+((session&&session.studentId)||'anon'); }
+function notifIcon(type){ return type==='coop_status' ? '📋' : (type==='coop_company' ? '🏢' : (type==='event' ? '📢' : '🔔')); }
+
+function startNotifPolling(){
+  if (!localStorage.getItem(notifKey('since'))) {
+    try { localStorage.setItem(notifKey('since'), new Date().toISOString()); } catch(e){}
+  }
+  try {
+    notifItems = JSON.parse(localStorage.getItem(notifKey('list')) || '[]');
+    updateNotifBadge(parseInt(localStorage.getItem(notifKey('unread'))||'0',10));
+  } catch(e) {}
+  pollNotifications();
+  if (notifPollTimer) clearInterval(notifPollTimer);
+  notifPollTimer = setInterval(pollNotifications, 5000);
+}
+
+function pollNotifications(){
+  if (!session || !session.token) return;
+  var since = localStorage.getItem(notifKey('since')) || new Date(0).toISOString();
+  google.script.run
+    .withSuccessHandler(function(r){
+      if (!r.success) return;
+      if (r.items && r.items.length) {
+        notifItems = r.items.concat(notifItems).slice(0, 30);
+        try { localStorage.setItem(notifKey('list'), JSON.stringify(notifItems)); } catch(e){}
+        var unread = parseInt(localStorage.getItem(notifKey('unread'))||'0',10) + r.items.length;
+        try { localStorage.setItem(notifKey('unread'), String(unread)); } catch(e){}
+        updateNotifBadge(unread);
+        renderNotifList();
+      }
+      try { localStorage.setItem(notifKey('since'), r.serverTime || new Date().toISOString()); } catch(e){}
+    })
+    .withFailureHandler(function(){})
+    .getStudentNotifications(session.token, since);
+}
+
+function updateNotifBadge(n){
+  var b = document.getElementById('notifBadge');
+  if (!b) return;
+  if (n > 0) { b.style.display='block'; b.textContent = n>99?'99+':n; } else { b.style.display='none'; }
+}
+
+function renderNotifList(){
+  var el = document.getElementById('notifList');
+  if (!el) return;
+  if (!notifItems.length) { el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">ยังไม่มีการแจ้งเตือน</div>'; return; }
+  el.innerHTML = notifItems.map(function(n){
+    return '<div style="padding:9px 8px;border-bottom:1px solid #f0f0f0;font-size:12px;display:flex;gap:8px;">'
+      + '<div style="flex-shrink:0">'+notifIcon(n.type)+'</div>'
+      + '<div><div>'+esc(n.message)+'</div><div style="color:var(--muted);font-size:10px;margin-top:2px;">'+(n.createdAt?new Date(n.createdAt).toLocaleString('th-TH'):'')+'</div></div>'
+      + '</div>';
+  }).join('');
+}
+
+function toggleNotifPanel(){
+  var panel = document.getElementById('notifPanel');
+  var opening = panel.style.display === 'none';
+  panel.style.display = opening ? 'block' : 'none';
+  if (opening) {
+    renderNotifList();
+    updateNotifBadge(0);
+    try { localStorage.setItem(notifKey('unread'), '0'); } catch(e){}
+  }
+}
+document.addEventListener('click', function(e){
+  var panel = document.getElementById('notifPanel'), bell = document.getElementById('notifBell');
+  if (!panel || panel.style.display==='none') return;
+  if (!panel.contains(e.target) && !bell.contains(e.target)) panel.style.display = 'none';
+});
+
+// ===== LOAD DATA =====
+function loadData() {
+  document.getElementById('pageLoad').style.display='block'; hideViews();
+  google.script.run
+    .withSuccessHandler(function(r){
+      document.getElementById('pageLoad').style.display='none';
+      if(r.success){ myData=r; renderAll(); showView('dashboard'); loadSkillProfile(); }
+      else { toast(r.message,'error'); doLogout(); }
+    })
+    .withFailureHandler(function(e){ document.getElementById('pageLoad').style.display='none'; toast(e.message,'error'); })
+    .getMyData(session.token);
+}
+
+function loadSkillProfile() {
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success && r.profile){
+        mySkillProfile = r.profile;
+        var p=r.profile;
+        document.getElementById('skEng').value=p.englishLevel||'';
+        document.getElementById('skLang3').value=p.thirdLanguage||'';
+        document.getElementById('skLang3Lv').value=p.thirdLanguageLevel||'';
+        document.getElementById('skSkills').value=p.skills||'';
+        document.getElementById('skInterests').value=p.interests||'';
+        document.getElementById('skLine').value=p.lineId||'';
+      }
+    })
+    .withFailureHandler(function(){})
+    .getSkillProfile(session.token);
+}
+
+// ===== RENDER (เหมือนเดิมทั้งหมด) =====
+function renderAll() {
+  var u=myData.user, acts=myData.activities||[], certs=myData.certifications||[];
+  var init=getInit(u.fullName);
+  var av=document.getElementById('topAvatar');
+  av.innerHTML = u.profilePhotoUrl ? '<img src="'+u.profilePhotoUrl+'">' : init;
+  setInitOrPic('dashPic','dashInit',u.profilePhotoUrl,init);
+  document.getElementById('dashName').textContent = u.fullName+(u.nickname?' ('+u.nickname+')':'');
+  document.getElementById('dashSub').textContent  = 'รหัสนักศึกษา: '+u.studentId;
+  document.getElementById('dashCourse').textContent = u.course||'ยังไม่ระบุหลักสูตร';
+  var awards=acts.filter(function(a){ return a.award&&a.award!==''; }).length;
+  var activeCerts=certs.filter(function(c){ return (c.status||'').indexOf('Active')!==-1||(c.status||'').indexOf('ไม่มีวันหมดอายุ')!==-1; }).length;
+  document.getElementById('statsGrid').innerHTML =
+    sCard('🏃',acts.length,'กิจกรรม','var(--green-lt)')+sCard('🏆',awards,'รางวัล','var(--amber-lt)')+
+    sCard('🏅',certs.length,'Certification','var(--purple-lt)')+sCard('✅',activeCerts,'Cert ที่ยังใช้ได้','var(--blue-lt)');
+  document.getElementById('recentActs').innerHTML = acts.length ? renderActItems(acts.slice(0,3),true) : emptyState('ยังไม่มีกิจกรรม');
+  document.getElementById('recentCerts').innerHTML = certs.length ? renderCertItems(certs.slice(0,3),true) : emptyState('ยังไม่มี Certification');
+  document.getElementById('actListFull').innerHTML = acts.length ? renderActItems(acts,false) : emptyState('ยังไม่มีกิจกรรม กด "+ เพิ่มกิจกรรม" ได้เลย');
+  document.getElementById('certListFull').innerHTML = certs.length ? renderCertItems(certs,false) : emptyState('ยังไม่มี Certification กด "+ เพิ่ม" ได้เลย');
+  document.getElementById('pName').value=u.fullName||''; document.getElementById('pNick').value=u.nickname||'';
+  document.getElementById('pId').value=u.studentId||''; document.getElementById('pCourse').value=u.course||'';
+  document.getElementById('pYear').value=u.yearLevel||'-'; document.getElementById('pSchool').value=u.school||'';
+  document.getElementById('pPhone').value=u.phone||''; document.getElementById('pEmail').value=u.email||'';
+  setInitOrPic('profPic','profInit',u.profilePhotoUrl,init);
+  document.getElementById('pwBanner').style.display = u.isFirstLogin ? 'flex' : 'none';
+  var _hkVals=(u.howKnowBU||'').split(',').map(function(s){return s.trim();});
+  document.querySelectorAll('input[name=howKnow]').forEach(function(cb){ cb.checked = _hkVals.indexOf(cb.value) >= 0; });
+}
+
+function renderActItems(acts,compact) {
+  return '<div class="item-list">'+acts.map(function(a){
+    var cls=ACT_CLS[a.type]||'to', short=(a.type||'').split('(')[0].trim();
+    return '<div class="item" onclick="viewActDetail(\''+a.actId+'\')">'+
+      '<div class="item-body"><div class="type-badge '+cls+'">'+short+'</div>'+
+      '<div class="item-title">'+esc(a.activityName)+(a.status==='กำลังดำเนินการ'?' <span class="type-badge ta" style="font-size:10px">🕐 กำลังดำเนินการ</span>':'')+'</div>'+
+      '<div class="item-meta">'+esc(a.organizer||'')+(a.startDate?' · '+a.startDate:'')+(a.award?' · 🏆 '+esc(a.award):'')+(a.advisorName?' · 👨‍🏫 '+esc(a.advisorName):'')+'</div></div>'+
+      (!compact?'<div class="item-actions" onclick="event.stopPropagation()">'+
+        '<button class="icon-btn" onclick="openActModal(\''+a.actId+'\')">✏️</button>'+
+        '<button class="icon-btn del" onclick="confirmDelAct(\''+a.actId+'\',\''+esc(a.activityName)+'\')">🗑️</button>'+
+      '</div>':'<div style="color:var(--muted);font-size:12px;flex-shrink:0">› ดู</div>')+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+function renderCertItems(certs,compact) {
+  return '<div class="item-list">'+certs.map(function(c){
+    var cls='cert-other';
+    Object.keys(CERT_CLS_MAP).forEach(function(k){ if((c.certType||'').indexOf(k)!==-1) cls=CERT_CLS_MAP[k]; });
+    var sCls=c.status&&c.status.indexOf('Active')!==-1?'status-active':c.status&&c.status.indexOf('Expired')!==-1?'status-expired':c.status&&c.status.indexOf('Pending')!==-1?'status-pending':'to';
+    return '<div class="item" onclick="viewCertDetail(\''+c.certId+'\')">'+
+      (c.photoUrl?'<img src="'+c.photoUrl+'" style="width:48px;height:48px;object-fit:cover;border-radius:7px;flex-shrink:0">':'')+
+      '<div class="item-body"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px">'+
+        '<span class="type-badge '+cls+'">'+(c.certType||'').split('-')[0].trim()+'</span>'+
+        (c.status?'<span class="type-badge '+sCls+'">'+c.status.split('(')[0].trim()+'</span>':'')+
+      '</div><div class="item-title">'+esc(c.certName)+'</div>'+
+      '<div class="item-meta">'+(c.licenseNo?'เลขที่: '+esc(c.licenseNo)+' · ':'')+esc(c.issuedBy||'')+(c.issuedDate?' · '+c.issuedDate:'')+(c.expiryDate?' → '+c.expiryDate:'')+'</div></div>'+
+      (!compact?'<div class="item-actions" onclick="event.stopPropagation()">'+
+        '<button class="icon-btn" onclick="openCertModal(\''+c.certId+'\')">✏️</button>'+
+        '<button class="icon-btn del" onclick="confirmDelCert(\''+c.certId+'\',\''+esc(c.certName)+'\')">🗑️</button>'+
+      '</div>':'<div style="color:var(--muted);font-size:12px;flex-shrink:0">› ดู</div>')+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+function sCard(icon,num,label,bg){ return '<div class="stat-card"><div class="stat-icon" style="background:'+bg+'">'+icon+'</div><div><div class="stat-num">'+num+'</div><div class="stat-label">'+label+'</div></div></div>'; }
+function emptyState(msg){ return '<div class="empty"><p>'+msg+'</p></div>'; }
+
+// ===== EVENTS =====
+function loadEvents() {
+  if(allEvents.length) { applyEventFilters(); return; }
+  document.getElementById('eventGrid').innerHTML='<div class="page-spin"><div class="sp2"></div><div>กำลังโหลด...</div></div>';
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success){ allEvents=r.events; applyEventFilters(); } })
+    .withFailureHandler(function(){})
+    .getEvents();
+}
+
+function renderEvents(events) {
+  if(!events.length){ document.getElementById('eventGrid').innerHTML='<div class="empty"><p>ยังไม่มีกิจกรรม</p></div>'; return; }
+  document.getElementById('eventGrid').innerHTML = events.map(function(e){
+    var catCls=EVT_CAT_CLS[e.category]||'cat-other';
+    var poster = e.posterUrl
+      ? '<img src="'+e.posterUrl+'" style="width:100%;height:160px;object-fit:cover">'
+      : '<div class="event-poster" style="height:160px;display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--blue-lt)">🏆</div>';
+    return '<div class="event-card" onclick="viewEventDetail(\''+e.eventId+'\')">'+poster+
+      '<div class="event-body">'+
+        '<span class="event-cat '+catCls+'">'+(e.category||'กิจกรรม')+'</span>'+
+        (e.audience?' <span class="event-cat cat-other" style="background:var(--amber-lt);color:#7c5c00">🎯 '+esc(e.audience)+'</span>':'')+
+        '<div class="event-title">'+esc(e.title)+'</div>'+
+        '<div class="event-meta">'+(e.organizer?'🏢 '+esc(e.organizer)+'<br>':'')+(e.startDate?'📅 '+e.startDate+(e.endDate?' - '+e.endDate:''):'')+(e.location?'<br>📍 '+esc(e.location):'')+'</div>'+
+        '<div class="event-footer">'+
+          (e.deadline?'<span style="font-size:11px;color:var(--red)">⏰ ปิดรับ '+e.deadline+'</span>':'<span></span>')+
+          (e.status==='open'?'<span class="reg-badge">เปิดรับสมัคร</span>':'<span style="font-size:11px;color:var(--muted)">ปิดแล้ว</span>')+
+        '</div>'+
+      '</div></div>';
+  }).join('');
+}
+
+var currentEventCatFilter = '';
+var currentEventTimeFilter = 'all';
+function filterEvents(cat) {
+  currentEventCatFilter = cat;
+  document.querySelectorAll('#evtFilterTabs .filter-tab').forEach(function(t){
+    t.classList.toggle('active', t.textContent.indexOf(cat)!==-1||(cat===''&&t.textContent==='ทั้งหมด'));
+  });
+  applyEventFilters();
+}
+function filterEventsTime(t) {
+  currentEventTimeFilter = t;
+  document.querySelectorAll('#evtTimeTabs .filter-tab').forEach(function(el){ el.classList.toggle('active', el.dataset.t===t); });
+  applyEventFilters();
+}
+function applyEventFilters() {
+  var today = new Date(); today.setHours(0,0,0,0);
+  var list = (allEvents||[]).filter(function(e){
+    if (currentEventCatFilter && e.category !== currentEventCatFilter) return false;
+    if (currentEventTimeFilter === 'all') return true;
+    var refDate = e.endDate || e.startDate || e.deadline;
+    if (!refDate) return currentEventTimeFilter === 'upcoming';
+    var d = new Date(refDate); d.setHours(0,0,0,0);
+    return currentEventTimeFilter === 'upcoming' ? d >= today : d < today;
+  });
+  renderEvents(list);
+}
+
+function viewEventDetail(eventId) {
+  var e=allEvents.find(function(x){ return x.eventId===eventId; }); if(!e) return;
+  var html='';
+  if(e.posterUrl) html+='<img src="'+e.posterUrl+'" style="width:100%;border-radius:9px;margin-bottom:14px">';
+  var catCls=EVT_CAT_CLS[e.category]||'cat-other';
+  html+='<span class="event-cat '+catCls+'" style="margin-bottom:10px;display:inline-block">'+(e.category||'กิจกรรม')+'</span>'+
+    '<h2 style="font-size:17px;font-weight:700;margin-bottom:10px">'+esc(e.title)+'</h2>'+
+    '<div style="font-size:13px;color:var(--muted);white-space:pre-line;margin-bottom:14px">'+esc(e.description)+'</div>'+
+    '<table style="width:100%;font-size:13px;border-collapse:collapse">'+
+    (e.organizer?drow2('🏢 จัดโดย',e.organizer):'')+
+    (e.location?drow2('📍 สถานที่',e.location):'')+
+    (e.startDate?drow2('📅 วันที่',e.startDate+(e.endDate?' - '+e.endDate:'')):'')+
+    (e.deadline?drow2('⏰ ปิดรับสมัคร','<span style="color:var(--red);font-weight:600">'+e.deadline+'</span>'):'')+
+    (e.category==='การแข่งขัน'&&(e.minTeamSize||e.maxTeamSize)?drow2('👥 ขนาดทีม',e.minTeamSize+' - '+e.maxTeamSize+' คน'):'')+
+    (e.audience?drow2('🎯 กลุ่มเป้าหมาย',esc(e.audience)):'')+
+    '</table>';
+  document.getElementById('evtDetailTitle').textContent = e.title;
+  document.getElementById('evtDetailBody').innerHTML = html;
+  var ft = document.getElementById('evtDetailFt');
+  ft.innerHTML = '<button class="btn btn-outline btn-sm" onclick="closeModal(\'eventDetailModal\')">ปิด</button>';
+  if(e.status==='open') {
+    if (e.category === 'การแข่งขัน') {
+      ft.innerHTML += '<button class="btn btn-success btn-sm" onclick="openEvtReg(\''+e.eventId+'\',\''+esc(e.title)+'\')">✅ สมัครเข้าร่วม</button>';
+    } else {
+      ft.innerHTML += '<button class="btn btn-success btn-sm" onclick="doQuickConfirmEvent(\''+e.eventId+'\',\''+esc(e.title).replace(/'/g,"\\'")+'\')">✅ ยืนยันเข้าร่วม</button>';
+    }
+  }
+  document.getElementById('eventDetailModal').classList.add('open');
+}
+
+function doQuickConfirmEvent(eventId, title) {
+  if (!confirm('ยืนยันเข้าร่วม "'+title+'" ?')) return;
+  google.script.run
+    .withSuccessHandler(function(r){ closeModal('eventDetailModal'); if(r.success) toast('ยืนยันเข้าร่วมสำเร็จ! 🎉','success'); else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .registerEvent(session.token, eventId, '', '');
+}
+
+function openEvtReg(eventId, title) {
+  closeModal('eventDetailModal');
+  document.getElementById('evtRegId').value = eventId;
+  document.getElementById('evtRegName').textContent = title;
+  document.getElementById('evtRegLine').value = '';
+  document.getElementById('evtRegNote').value = '';
+  document.getElementById('evtRegModal').classList.add('open');
+}
+
+function doRegisterEvent() {
+  var eventId=document.getElementById('evtRegId').value;
+  var lineId=v('evtRegLine'), note=document.getElementById('evtRegNote').value;
+  setLoad('evtRegBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){ setLoad('evtRegBtn',false); closeModal('evtRegModal'); if(r.success) toast('สมัครสำเร็จ! 🎉','success'); else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ setLoad('evtRegBtn',false); toast(e.message,'error'); })
+    .registerEvent(session.token, eventId, lineId, note);
+}
+
+// ===== COMMUNITY =====
+function loadCommunity() {
+  document.getElementById('postGrid').innerHTML='<div class="page-spin"><div class="sp2"></div><div>กำลังโหลด...</div></div>';
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success){ allPosts=r.posts; renderPosts(r.posts); } })
+    .withFailureHandler(function(){})
+    .getCommunityPosts('');
+}
+
+function renderPosts(posts) {
+  if(!posts.length){ document.getElementById('postGrid').innerHTML='<div class="empty"><p>ยังไม่มีโพสต์</p></div>'; return; }
+  var catCls={'หาทีม':'cat-competition','แนะนำตัว':'cat-seminar','ถาม-ตอบ':'cat-workshop','แชร์ความรู้':'cat-internship'};
+  document.getElementById('postGrid').innerHTML = posts.map(function(p){
+    var skills=p.skills?(p.skills.split(',').map(function(s){ return '<span class="skill-chip">'+esc(s.trim())+'</span>'; }).join('')):'';
+    var langs=p.languages?(p.languages.split(',').map(function(s){ return '<span class="lang-chip">'+esc(s.trim())+'</span>'; }).join('')):'';
+    return '<div class="post-card">'+
+      '<div class="post-header">'+
+        '<div class="post-avatar">'+getInit(p.fullName)+'</div>'+
+        '<div><div class="post-name">'+esc(p.fullName)+'</div><div class="post-time">'+formatDate(p.createdAt)+'</div></div>'+
+        '<span class="type-badge '+(catCls[p.category]||'to')+'" style="margin-left:auto;margin-bottom:0">'+esc(p.category)+'</span>'+
+      '</div>'+
+      '<div class="post-title">'+esc(p.title)+'</div>'+
+      '<div class="post-content">'+esc(p.content.length>150?p.content.slice(0,150)+'...':p.content)+'</div>'+
+      (skills||langs?'<div class="post-tags">'+skills+langs+'</div>':'')+
+      (p.lineId?'<div style="font-size:12px;color:var(--teal);margin-bottom:8px">💬 Line: '+esc(p.lineId)+'</div>':'')+
+      '<div class="post-actions">'+
+        '<button class="like-btn" onclick="doLike(\''+p.postId+'\',this)">❤️ '+p.likes+'</button>'+
+        '<button class="reply-btn" onclick="viewPostDetail(\''+p.postId+'\')">💬 ตอบกลับ / ดูเพิ่ม</button>'+
+        (p.studentId==session.studentId?'<button class="reply-btn" style="margin-left:auto" onclick="openPostModal(\''+p.postId+'\')">✏️ แก้ไข</button>':'') +
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function filterPosts(cat) {
+  document.querySelectorAll('.filter-tabs .filter-tab').forEach(function(t){
+    t.classList.toggle('active', t.textContent.indexOf(cat)!==-1||(cat===''&&t.textContent==='ทั้งหมด'));
+  });
+  renderPosts(cat ? allPosts.filter(function(p){ return p.category===cat; }) : allPosts);
+}
+
+function doLike(postId, btn) {
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success){ btn.innerHTML='❤️ '+r.likes; btn.classList.add('liked'); } })
+    .withFailureHandler(function(){})
+    .likeCommunityPost(session.token, postId);
+}
+
+function viewPostDetail(postId) {
+  var p=allPosts.find(function(x){ return x.postId===postId; }); if(!p) return;
+  google.script.run
+    .withSuccessHandler(function(r){
+      var replies=r.success?r.replies:[];
+      var catCls={'หาทีม':'cat-competition','แนะนำตัว':'cat-seminar','ถาม-ตอบ':'cat-workshop','แชร์ความรู้':'cat-internship'};
+      var skills=p.skills?(p.skills.split(',').map(function(s){ return '<span class="skill-chip">'+esc(s.trim())+'</span>'; }).join('')):'';
+      var langs=p.languages?(p.languages.split(',').map(function(s){ return '<span class="lang-chip">'+esc(s.trim())+'</span>'; }).join('')):'';
+      var html='<div class="post-header" style="margin-bottom:12px">'+
+        '<div class="post-avatar">'+getInit(p.fullName)+'</div>'+
+        '<div><div class="post-name">'+esc(p.fullName)+'</div><div class="post-time">'+formatDate(p.createdAt)+'</div></div>'+
+        '<span class="type-badge '+(catCls[p.category]||'to')+'" style="margin-left:auto;margin-bottom:0">'+esc(p.category)+'</span>'+
+      '</div>'+
+      '<div style="font-size:15px;font-weight:700;margin-bottom:8px">'+esc(p.title)+'</div>'+
+      '<div style="font-size:14px;color:var(--text);white-space:pre-line;margin-bottom:12px">'+esc(p.content)+'</div>'+
+      (skills||langs?'<div class="post-tags" style="margin-bottom:10px">'+skills+langs+'</div>':'')+
+      (p.lineId?'<div style="font-size:13px;color:var(--teal);margin-bottom:14px;padding:8px 12px;background:var(--teal-lt);border-radius:8px">💬 ติดต่อได้ที่ Line: <strong>'+esc(p.lineId)+'</strong></div>':'')+
+      '<div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;border-top:1px solid var(--border);padding-top:12px">ความคิดเห็น ('+replies.length+')</div>'+
+      (replies.length?replies.map(function(rep){
+        return '<div class="reply-item"><span class="reply-author">'+esc(rep.fullName)+'</span> <span style="color:var(--muted);font-size:11px">'+formatDate(rep.createdAt)+'</span><div style="margin-top:3px">'+esc(rep.content)+'</div></div>';
+      }).join(''):'<div style="font-size:13px;color:var(--muted)">ยังไม่มีความคิดเห็น</div>')+
+      '<div style="margin-top:12px"><textarea id="replyInput" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;font-family:Sarabun,sans-serif;font-size:13px;min-height:60px;outline:none" placeholder="ตอบกลับ..."></textarea></div>';
+      document.getElementById('postDetailTitle').textContent = p.title;
+      document.getElementById('postDetailBody').innerHTML = html;
+      document.getElementById('postDetailFt').innerHTML =
+        '<button class="btn btn-outline btn-sm" onclick="closeModal(\'postDetailModal\')">ปิด</button>'+
+        '<button class="btn btn-teal btn-sm" onclick="doReply(\''+p.postId+'\')">ส่งความคิดเห็น</button>';
+      document.getElementById('postDetailModal').classList.add('open');
+    })
+    .withFailureHandler(function(){})
+    .getCommunityReplies(postId);
+}
+
+function doReply(postId) {
+  var content = document.getElementById('replyInput').value.trim();
+  if(!content){ toast('กรุณากรอกข้อความ','error'); return; }
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success){ toast('ตอบกลับสำเร็จ','success'); closeModal('postDetailModal'); loadCommunity(); } else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .saveCommunityReply(session.token, postId, content);
+}
+
+function openPostModal(postId) {
+  document.getElementById('postModalTitle').textContent = postId ? 'แก้ไขโพสต์' : 'โพสต์ใหม่';
+  document.getElementById('editPostId').value = postId||'';
+  document.getElementById('postCat').value=''; document.getElementById('postTitle').value='';
+  document.getElementById('postContent').value=''; document.getElementById('postSkills').value='';
+  document.getElementById('postLangs').value=''; document.getElementById('postLine').value='';
+  if(postId){
+    var p=allPosts.find(function(x){ return x.postId===postId; });
+    if(p){
+      document.getElementById('postCat').value=p.category||'';
+      document.getElementById('postTitle').value=p.title||'';
+      document.getElementById('postContent').value=p.content||'';
+      document.getElementById('postSkills').value=p.skills||'';
+      document.getElementById('postLangs').value=p.languages||'';
+      document.getElementById('postLine').value=p.lineId||'';
+    }
+  }
+  document.getElementById('postModal').classList.add('open');
+}
+
+function doSavePost() {
+  var cat=document.getElementById('postCat').value, title=v('postTitle'), content=document.getElementById('postContent').value.trim();
+  if(!cat||!title||!content){ toast('กรุณากรอกข้อมูลให้ครบ','error'); return; }
+  var postId=document.getElementById('editPostId').value;
+  setLoad('postSaveBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){ setLoad('postSaveBtn',false); if(r.success){ closeModal('postModal'); toast('โพสต์สำเร็จ','success'); allPosts=[]; loadCommunity(); } else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ setLoad('postSaveBtn',false); toast(e.message,'error'); })
+    .saveCommunityPost(session.token,{ postId:postId||null, category:cat, title:title, content:content,
+      skills:v('postSkills'), languages:v('postLangs'), lineId:v('postLine') });
+}
+
+// ===== SKILLS =====
+function saveSkills() {
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success) toast('บันทึกทักษะสำเร็จ','success'); else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .saveSkillProfile(session.token,{
+      englishLevel:document.getElementById('skEng').value,
+      thirdLanguage:document.getElementById('skLang3').value,
+      thirdLanguageLevel:document.getElementById('skLang3Lv').value,
+      skills:v('skSkills'), interests:v('skInterests'), lineId:v('skLine')
+    });
+}
+
+// ===== PROFILE (เหมือนเดิม) =====
+function saveProfile() {
+  var currentPhoto=myData.user.profilePhotoUrl;
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){
+        myData.user.fullName=v('pName'); 
+        myData.user.nickname=v('pNick');
+        myData.user.course=document.getElementById('pCourse').value;
+        myData.user.school=v('pSchool');                 // ← เพิ่ม
+        myData.user.phone=v('pPhone');                    // ← เพิ่ม
+        myData.user.email=v('pEmail');                     // ← เพิ่ม
+        myData.user.howKnowBU=Array.from(document.querySelectorAll('input[name=howKnow]:checked'))
+          .map(function(c){return c.value;}).join(',');    // ← เพิ่ม (ตัวนี้คือของที่ถามถึง)
+        myData.user.profilePhotoUrl=currentPhoto;
+        renderAll(); 
+        toast('บันทึกสำเร็จ','success');
+      } else toast(r.message,'error');
+    })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .updateProfile(session.token,{ fullName:v('pName'),nickname:v('pNick'),
+      course:document.getElementById('pCourse').value,
+      school:v('pSchool'),phone:v('pPhone'),email:v('pEmail'),
+      howKnowBU:Array.from(document.querySelectorAll('input[name=howKnow]:checked')).map(function(c){return c.value;}).join(',') });
+}
+
+
+function handleProfUpload(input) {
+  if(!input.files||!input.files[0]) return;
+  var file=input.files[0];
+  if(file.size>5*1024*1024){ toast('ไฟล์ใหญ่เกิน 5MB','error'); return; }
+  var st=document.getElementById('profUploadStatus');
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image(); img.onload=function(){
+      var canvas=document.createElement('canvas'); var size=300; canvas.width=size; canvas.height=size;
+      var ctx=canvas.getContext('2d'); var s=Math.min(img.width,img.height);
+      var ox=(img.width-s)/2, oy=(img.height-s)/2;
+      ctx.drawImage(img,ox,oy,s,s,0,0,size,size);
+      canvas.toBlob(function(blob){
+        var prev=URL.createObjectURL(blob);
+        setInitOrPic('profPic','profInit',prev,getInit(myData.user.fullName));
+        setInitOrPic('dashPic','dashInit',prev,getInit(myData.user.fullName));
+        document.getElementById('topAvatar').innerHTML='<img src="'+prev+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">';
+        st.textContent='⏳ กำลังอัพโหลด...';
+        var fd=new FormData(); fd.append('file',blob,'profile.jpg'); fd.append('upload_preset',CLOUDINARY_PRESET); fd.append('public_id','profile_'+myData.user.studentId);
+        fetch('https://api.cloudinary.com/v1_1/'+CLOUDINARY_CLOUD+'/image/upload',{method:'POST',body:fd})
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          st.textContent='';
+          if(data.secure_url){
+            myData.user.profilePhotoUrl=data.secure_url;
+            setInitOrPic('profPic','profInit',data.secure_url,getInit(myData.user.fullName));
+            setInitOrPic('dashPic','dashInit',data.secure_url,getInit(myData.user.fullName));
+            document.getElementById('topAvatar').innerHTML='<img src="'+data.secure_url+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">';
+            google.script.run.withSuccessHandler(function(){ toast('อัพโหลดรูปสำเร็จ','success'); }).withFailureHandler(function(){}).saveProfileUrl(session.token,data.secure_url);
+          } else toast('อัพโหลดไม่สำเร็จ','error');
+        }).catch(function(err){ st.textContent=''; toast(err.message,'error'); });
+      },'image/jpeg',0.85);
+    }; img.src=e.target.result;
+  }; reader.readAsDataURL(file);
+}
+
+function openChangePw(){ document.getElementById('oldPw').value=''; document.getElementById('newPw').value=''; document.getElementById('newPw2').value=''; document.getElementById('pwErr').style.display='none'; document.getElementById('pwModal').classList.add('open'); }
+function doChangePw() {
+  var op=v('oldPw'),np=v('newPw'),np2=v('newPw2');
+  var err=document.getElementById('pwErr'); err.style.display='none';
+  if(!op||!np||!np2){ err.textContent='กรุณากรอกข้อมูลให้ครบ'; err.style.display='block'; return; }
+  if(np.length<6){ err.textContent='รหัสผ่านใหม่อย่างน้อย 6 ตัว'; err.style.display='block'; return; }
+  if(np!==np2){ err.textContent='รหัสผ่านใหม่ไม่ตรงกัน'; err.style.display='block'; return; }
+  setLoad('pwSaveBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){ setLoad('pwSaveBtn',false); if(r.success){ document.getElementById('pwModal').classList.remove('open'); myData.user.isFirstLogin=false; document.getElementById('pwBanner').style.display='none'; toast('เปลี่ยนรหัสผ่านสำเร็จ','success'); } else { err.textContent=r.message; err.style.display='block'; } })
+    .withFailureHandler(function(e){ setLoad('pwSaveBtn',false); err.textContent=e.message; err.style.display='block'; })
+    .changePassword(session.token,op,np);
+}
+
+// ===== ACT MODAL (เหมือนเดิม) =====
+var selectedTeammates = [];
+var teammateSearchTimer = null;
+function openActModal(actId) {
+  clearActForm();
+  document.getElementById('actModalTitle').textContent = actId?'แก้ไขกิจกรรม':'เพิ่มกิจกรรม';
+  document.getElementById('editActId').value = actId||'';
+  if(actId){
+    var a=(myData.activities||[]).find(function(x){ return x.actId===actId; });
+    if(a){ document.getElementById('actType').value=a.type||''; document.getElementById('actName').value=a.activityName||''; document.getElementById('actOrg').value=a.organizer||''; document.getElementById('actLevel').value=a.level||''; document.getElementById('actAward').value=a.award||''; document.getElementById('actStatus').value=a.status||'เสร็จสิ้นแล้ว'; document.getElementById('actAdvisor').value=a.advisorName||''; document.getElementById('actStart').value=a.startDate||''; document.getElementById('actEnd').value=a.endDate||''; document.getElementById('actLoc').value=a.location||''; document.getElementById('actDetail').value=a.detail||''; document.getElementById('actTeammateNote').value=a.teammateNote||''; selectedTeammates=(a.teammates||[]).slice(); renderTeammateChips(); if(a.photoUrl){ document.getElementById('actUpBox').classList.add('has-file'); document.getElementById('actUpName').textContent='✓ มีรูปอยู่แล้ว'; document.getElementById('actUpName').style.display='block'; document.getElementById('actUpPh').style.display='none'; } }
+  }
+  document.getElementById('actModal').classList.add('open');
+}
+function closeActModal(){ document.getElementById('actModal').classList.remove('open'); }
+function clearActForm(){ ['actType','actName','actOrg','actLevel','actAward','actAdvisor','actStart','actEnd','actLoc','actDetail','actPendB64','actPendMime','actPendName','actTeammateSearch','actTeammateNote'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; }); document.getElementById('actStatus').value='เสร็จสิ้นแล้ว'; document.getElementById('actUpBox').classList.remove('has-file'); document.getElementById('actUpPrev').style.display='none'; document.getElementById('actUpName').style.display='none'; document.getElementById('actUpPh').style.display='block'; document.getElementById('actFileIn').value=''; selectedTeammates=[]; renderTeammateChips(); document.getElementById('actTeammateResults').style.display='none'; }
+
+function handleTeammateSearch(q) {
+  if (teammateSearchTimer) clearTimeout(teammateSearchTimer);
+  var box = document.getElementById('actTeammateResults');
+  if (!q || q.trim().length < 2) { box.style.display='none'; box.innerHTML=''; return; }
+  teammateSearchTimer = setTimeout(function(){
+    google.script.run
+      .withSuccessHandler(function(r){
+        if (!r.success) return;
+        var list = (r.students||[]).filter(function(s){ return !selectedTeammates.some(function(t){ return t.studentId===s.studentId; }); });
+        if (!list.length) { box.innerHTML='<div style="padding:8px;font-size:12px;color:var(--muted)">ไม่พบ</div>'; box.style.display='block'; return; }
+        box.innerHTML = list.map(function(s){
+          return '<div style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f0f0" onmousedown="selectTeammate(\''+s.studentId+'\',\''+esc(s.fullName).replace(/'/g,"\\'")+'\')">'+esc(s.fullName)+' <span style="color:var(--muted);font-size:11px">('+esc(s.studentId)+')</span></div>';
+        }).join('');
+        box.style.display = 'block';
+      })
+      .withFailureHandler(function(){})
+      .searchStudents(session.token, q);
+  }, 300);
+}
+function selectTeammate(studentId, fullName) {
+  if (!selectedTeammates.some(function(t){ return t.studentId===studentId; })) {
+    selectedTeammates.push({ studentId:studentId, fullName:fullName });
+    renderTeammateChips();
+  }
+  document.getElementById('actTeammateSearch').value = '';
+  document.getElementById('actTeammateResults').style.display = 'none';
+}
+function removeTeammate(studentId) {
+  selectedTeammates = selectedTeammates.filter(function(t){ return t.studentId !== studentId; });
+  renderTeammateChips();
+}
+function renderTeammateChips() {
+  var el = document.getElementById('actTeammateChips');
+  el.innerHTML = selectedTeammates.map(function(t){
+    return '<span style="background:var(--blue-lt);color:var(--blue);padding:4px 10px;border-radius:14px;font-size:12px;display:inline-flex;align-items:center;gap:6px;">'+esc(t.fullName)+' <span style="cursor:pointer;font-weight:700" onclick="removeTeammate(\''+t.studentId+'\')">✕</span></span>';
+  }).join('');
+}
+function handleActPhoto(input) {
+  if(!input.files||!input.files[0]) return; var file=input.files[0]; if(file.size>5*1024*1024){ toast('ไฟล์ใหญ่เกิน 5MB','error'); return; }
+  var r=new FileReader(); r.onload=function(e){ document.getElementById('actPendB64').value=e.target.result.split(',')[1]; document.getElementById('actPendMime').value=file.type; document.getElementById('actPendName').value=file.name; var prev=document.getElementById('actUpPrev'); prev.src=e.target.result; prev.style.display='block'; document.getElementById('actUpPh').style.display='none'; document.getElementById('actUpName').textContent='✓ '+file.name; document.getElementById('actUpName').style.display='block'; document.getElementById('actUpBox').classList.add('has-file'); }; r.readAsDataURL(file);
+}
+function doSaveAct() {
+  var type=document.getElementById('actType').value, name=v('actName'), org=v('actOrg');
+  if(!type){ toast('กรุณาเลือกประเภทกิจกรรม','error'); return; }
+  if(!name){ toast('กรุณากรอกชื่อกิจกรรม','error'); return; }
+  if(!org){ toast('กรุณากรอกหน่วยงาน','error'); return; }
+  var actId=document.getElementById('editActId').value;
+  var act={ actId:actId||null, type:type, activityName:name, organizer:org, level:document.getElementById('actLevel').value, award:document.getElementById('actAward').value, status:document.getElementById('actStatus').value, advisorName:v('actAdvisor'), startDate:document.getElementById('actStart').value, endDate:document.getElementById('actEnd').value, location:v('actLoc'), detail:v('actDetail'), teammates:selectedTeammates, teammateNote:v('actTeammateNote') };
+  setLoad('actSaveBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(!r.success){ setLoad('actSaveBtn',false); toast(r.message,'error'); return; }
+      var savedId=r.actId, b64=v('actPendB64'), mime=v('actPendMime'), fname=v('actPendName');
+      if(b64){
+        google.script.run
+          .withSuccessHandler(function(ur){ setLoad('actSaveBtn',false); act.actId=savedId; act.photoUrl=ur.success?ur.url:''; updateLocalAct(actId,act); closeActModal(); renderAll(); toast(actId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); })
+          .withFailureHandler(function(e){ setLoad('actSaveBtn',false); toast(e.message,'error'); })
+          .uploadPhoto(session.token,b64,mime,fname,'activity',savedId);
+      } else { setLoad('actSaveBtn',false); act.actId=savedId; updateLocalAct(actId,act); closeActModal(); renderAll(); toast(actId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); }
+    })
+    .withFailureHandler(function(e){ setLoad('actSaveBtn',false); toast(e.message,'error'); })
+    .saveActivity(session.token,act);
+}
+function updateLocalAct(oldId,act){ if(oldId){ var idx=(myData.activities||[]).findIndex(function(a){ return a.actId===oldId; }); if(idx>=0) myData.activities[idx]=act; } else { if(!myData.activities) myData.activities=[]; myData.activities.unshift(act); } }
+function confirmDelAct(actId,name){ if(!confirm('ลบกิจกรรม "'+name+'" ?')) return; google.script.run.withSuccessHandler(function(r){ if(r.success){ myData.activities=myData.activities.filter(function(a){ return a.actId!==actId; }); renderAll(); toast('ลบสำเร็จ','success'); } else toast(r.message,'error'); }).withFailureHandler(function(e){ toast(e.message,'error'); }).deleteActivity(session.token,actId); }
+
+// ===== CERT MODAL (เหมือนเดิม) =====
+function openCertModal(certId) {
+  clearCertForm();
+  document.getElementById('certModalTitle').textContent = certId?'แก้ไข Certification':'เพิ่ม Certification';
+  document.getElementById('editCertId').value = certId||'';
+  if(certId){
+    var c=(myData.certifications||[]).find(function(x){ return x.certId===certId; });
+    if(c){ document.getElementById('certType').value=c.certType||''; document.getElementById('certName').value=c.certName||''; document.getElementById('certLicNo').value=c.licenseNo||''; document.getElementById('certIssuedBy').value=c.issuedBy||''; document.getElementById('certIssuedDate').value=c.issuedDate||''; document.getElementById('certExpiryDate').value=c.expiryDate||''; document.getElementById('certStatus').value=c.status||''; document.getElementById('certDetail').value=c.detail||''; if(c.photoUrl){ document.getElementById('certUpBox').classList.add('has-file'); document.getElementById('certUpName').textContent='✓ มีรูปอยู่แล้ว'; document.getElementById('certUpName').style.display='block'; document.getElementById('certUpPh').style.display='none'; } }
+  }
+  document.getElementById('certModal').classList.add('open');
+}
+function closeCertModal(){ document.getElementById('certModal').classList.remove('open'); }
+function clearCertForm(){ ['certType','certName','certLicNo','certIssuedBy','certIssuedDate','certExpiryDate','certStatus','certDetail','certPendB64','certPendMime','certPendName'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; }); document.getElementById('certUpBox').classList.remove('has-file'); document.getElementById('certUpPrev').style.display='none'; document.getElementById('certUpName').style.display='none'; document.getElementById('certUpPh').style.display='block'; document.getElementById('certFileIn').value=''; }
+function handleCertPhoto(input) {
+  if(!input.files||!input.files[0]) return; var file=input.files[0]; if(file.size>5*1024*1024){ toast('ไฟล์ใหญ่เกิน 5MB','error'); return; }
+  var r=new FileReader(); r.onload=function(e){ document.getElementById('certPendB64').value=e.target.result.split(',')[1]; document.getElementById('certPendMime').value=file.type; document.getElementById('certPendName').value=file.name; var prev=document.getElementById('certUpPrev'); prev.src=e.target.result; prev.style.display='block'; document.getElementById('certUpPh').style.display='none'; document.getElementById('certUpName').textContent='✓ '+file.name; document.getElementById('certUpName').style.display='block'; document.getElementById('certUpBox').classList.add('has-file'); }; r.readAsDataURL(file);
+}
+function doSaveCert() {
+  var type=document.getElementById('certType').value, name=v('certName');
+  if(!type){ toast('กรุณาเลือกประเภท Certification','error'); return; }
+  if(!name){ toast('กรุณากรอกชื่อ Certification','error'); return; }
+  var certId=document.getElementById('editCertId').value;
+  var cert={ certId:certId||null, certType:type, certName:name, licenseNo:v('certLicNo'), issuedBy:v('certIssuedBy'), issuedDate:document.getElementById('certIssuedDate').value, expiryDate:document.getElementById('certExpiryDate').value, status:document.getElementById('certStatus').value, detail:v('certDetail') };
+  setLoad('certSaveBtn',true);
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(!r.success){ setLoad('certSaveBtn',false); toast(r.message,'error'); return; }
+      var savedId=r.certId, b64=v('certPendB64'), mime=v('certPendMime'), fname=v('certPendName');
+      if(b64){
+        google.script.run
+          .withSuccessHandler(function(ur){ setLoad('certSaveBtn',false); cert.certId=savedId; cert.photoUrl=ur.success?ur.url:''; updateLocalCert(certId,cert); closeCertModal(); renderAll(); toast(certId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); })
+          .withFailureHandler(function(e){ setLoad('certSaveBtn',false); toast(e.message,'error'); })
+          .uploadPhoto(session.token,b64,mime,fname,'cert',savedId);
+      } else { setLoad('certSaveBtn',false); cert.certId=savedId; updateLocalCert(certId,cert); closeCertModal(); renderAll(); toast(certId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); }
+    })
+    .withFailureHandler(function(e){ setLoad('certSaveBtn',false); toast(e.message,'error'); })
+    .saveCert(session.token,cert);
+}
+function updateLocalCert(oldId,cert){ if(oldId){ var idx=(myData.certifications||[]).findIndex(function(c){ return c.certId===oldId; }); if(idx>=0) myData.certifications[idx]=cert; } else { if(!myData.certifications) myData.certifications=[]; myData.certifications.unshift(cert); } }
+function confirmDelCert(certId,name){ if(!confirm('ลบ Certification "'+name+'" ?')) return; google.script.run.withSuccessHandler(function(r){ if(r.success){ myData.certifications=myData.certifications.filter(function(c){ return c.certId!==certId; }); renderAll(); toast('ลบสำเร็จ','success'); } else toast(r.message,'error'); }).withFailureHandler(function(e){ toast(e.message,'error'); }).deleteCert(session.token,certId); }
+
+// ===== DETAIL MODALS (เหมือนเดิม) =====
+function viewActDetail(actId) {
+  var a=(myData.activities||[]).find(function(x){ return x.actId===actId; }); if(!a) return;
+  var cls=ACT_CLS[a.type]||'to';
+  var html='<div style="margin-bottom:12px"><span class="type-badge '+cls+'">'+(a.type||'').split('(')[0].trim()+'</span></div>'+
+    '<table style="width:100%;font-size:13px;border-collapse:collapse">'+
+    drow('ชื่อกิจกรรม','<strong>'+esc(a.activityName)+'</strong>')+drow('หน่วยงาน',a.organizer)+
+    drow('ระดับ',a.level||'-')+drow('สถานะ',a.status==='กำลังดำเนินการ'?'🕐 กำลังดำเนินการ':'✅ เสร็จสิ้นแล้ว')+drow('อาจารย์ที่ปรึกษา',a.advisorName||'-')+drow('รางวัล',a.award?'🏆 '+esc(a.award):'-')+
+    drow('วันที่',(a.startDate||'')+(a.endDate?' - '+a.endDate:''))+drow('สถานที่',a.location||'-')+
+    drow('เพื่อนร่วมทีม',((a.teammates||[]).map(function(t){return esc(t.fullName);}).concat(a.teammateNote?[esc(a.teammateNote)]:[]).join(', '))||'-')+
+    drow('รายละเอียด',a.detail||'-')+
+    '</table>';
+  if(a.photoUrl) html+='<div style="margin-top:12px"><img src="'+a.photoUrl+'" style="max-width:100%;max-height:200px;border-radius:9px;display:block"></div>';
+  document.getElementById('actDetailTitle').textContent = a.activityName;
+  document.getElementById('actDetailBody').innerHTML = html;
+  document.getElementById('actDetailEditBtn').onclick = function(){ document.getElementById('actDetailModal').classList.remove('open'); openActModal(actId); };
+  document.getElementById('actDetailModal').classList.add('open');
+}
+function viewCertDetail(certId) {
+  var c=(myData.certifications||[]).find(function(x){ return x.certId===certId; }); if(!c) return;
+  var cls='cert-other'; Object.keys(CERT_CLS_MAP).forEach(function(k){ if((c.certType||'').indexOf(k)!==-1) cls=CERT_CLS_MAP[k]; });
+  var html='<div style="margin-bottom:12px"><span class="type-badge '+cls+'">'+(c.certType||'').split('-')[0].trim()+'</span></div>'+
+    '<table style="width:100%;font-size:13px;border-collapse:collapse">'+
+    drow('ชื่อ Cert','<strong>'+esc(c.certName)+'</strong>')+drow('เลขที่',c.licenseNo||'-')+
+    drow('ออกโดย',c.issuedBy||'-')+drow('วันที่ได้รับ',c.issuedDate||'-')+
+    drow('วันหมดอายุ',c.expiryDate||'-')+drow('สถานะ',c.status||'-')+drow('หมายเหตุ',c.detail||'-')+
+    '</table>';
+  if(c.photoUrl) html+='<div style="margin-top:12px"><img src="'+c.photoUrl+'" style="max-width:100%;max-height:200px;border-radius:9px;display:block"></div>';
+  document.getElementById('certDetailTitle').textContent = c.certName;
+  document.getElementById('certDetailBody').innerHTML = html;
+  document.getElementById('certDetailEditBtn').onclick = function(){ document.getElementById('certDetailModal').classList.remove('open'); openCertModal(certId); };
+  document.getElementById('certDetailModal').classList.add('open');
+}
+function drow(label,val){ return '<tr><td style="padding:6px 0;color:var(--muted);width:120px;vertical-align:top;font-size:13px">'+label+'</td><td style="padding:6px 0;font-size:13px">'+val+'</td></tr>'; }
+function drow2(label,val){ return '<tr><td style="padding:6px 0;color:var(--muted);width:140px;vertical-align:top;font-size:13px">'+label+'</td><td style="padding:6px 0;font-size:13px">'+esc(val)+'</td></tr>'; }
+
+// ===== EXPORT PDF (เหมือนเดิม) =====
+function exportMyPDF() {
+  var u=myData.user, acts=myData.activities||[], certs=myData.certifications||[];
+  var w=window.open('','_blank');
+  var aRows=acts.map(function(a,i){ return '<tr><td style="padding:7px;border:1px solid #e0e0e0;text-align:center">'+(i+1)+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(a.type||'').split('(')[0].trim()+'</td><td style="padding:7px;border:1px solid #e0e0e0"><strong>'+esc(a.activityName)+'</strong><br><span style="font-size:11px;color:#666">'+esc(a.organizer||'')+'</span></td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(a.level||'-')+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(a.startDate||'-')+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(a.award||'-')+'</td></tr>'; }).join('');
+  var cRows=certs.map(function(c,i){ return '<tr><td style="padding:7px;border:1px solid #e0e0e0;text-align:center">'+(i+1)+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+((c.certType||'').split('-')[0].trim())+'</td><td style="padding:7px;border:1px solid #e0e0e0"><strong>'+esc(c.certName)+'</strong></td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(c.licenseNo||'-')+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(c.issuedDate||'-')+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(c.expiryDate||'-')+'</td><td style="padding:7px;border:1px solid #e0e0e0;font-size:12px">'+(c.status||'-').split('(')[0].trim()+'</td></tr>'; }).join('');
+  var pp=u.profilePhotoUrl?'<img src="'+u.profilePhotoUrl+'" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid #1a73e8">':'<div style="width:90px;height:90px;border-radius:50%;background:#e8f0fe;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#1a73e8">'+getInit(u.fullName)+'</div>';
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ผลงาน - '+esc(u.fullName)+'</title><style>body{font-family:Sarabun,sans-serif;margin:0;padding:32px 40px;color:#202124;font-size:14px}.hd{display:flex;align-items:center;gap:20px;margin-bottom:24px;padding-bottom:18px;border-bottom:3px solid #1a73e8}.hd h1{font-size:20px;font-weight:700;color:#1a73e8;margin-bottom:4px}.hd p{font-size:13px;color:#666;margin-bottom:2px}.st{font-size:14px;font-weight:700;color:#1a73e8;border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 10px}table{width:100%;border-collapse:collapse;font-size:13px}thead tr{background:#1a73e8;color:#fff}th{padding:8px 9px;text-align:left;font-weight:500}tr:nth-child(even) td{background:#f8f9fa}.nd{text-align:center;padding:14px;color:#999;background:#f8f9fa;border-radius:6px;font-size:13px}.ft{margin-top:24px;padding-top:12px;border-top:1px solid #e0e0e0;text-align:center;font-size:11px;color:#999}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>'+
+    '<div class="hd"><div>'+pp+'</div><div><h1>'+esc(u.fullName)+(u.nickname?' ('+esc(u.nickname)+')':'')+'</h1><p>รหัสนักศึกษา: <strong>'+esc(u.studentId)+'</strong></p><p>'+esc(u.course||'')+(u.yearLevel?' · '+esc(u.yearLevel):'')+(u.school?' · '+esc(u.school):'')+'</p><p style="font-size:12px;color:#999">คณะเศรษฐศาสตร์และการลงทุน · มหาวิทยาลัยกรุงเทพ</p></div></div>'+
+    '<div class="st">กิจกรรม ('+acts.length+' รายการ)</div>'+(acts.length?'<table><thead><tr><th>#</th><th>ประเภท</th><th>ชื่อกิจกรรม</th><th>ระดับ</th><th>วันที่</th><th>รางวัล</th></tr></thead><tbody>'+aRows+'</tbody></table>':'<div class="nd">ยังไม่มีกิจกรรม</div>')+
+    '<div class="st">Certification ('+certs.length+' รายการ)</div>'+(certs.length?'<table><thead><tr><th>#</th><th>ประเภท</th><th>ชื่อ Cert</th><th>เลขที่</th><th>วันที่ได้รับ</th><th>วันหมดอายุ</th><th>สถานะ</th></tr></thead><tbody>'+cRows+'</tbody></table>':'<div class="nd">ยังไม่มี Certification</div>')+
+    '<div class="ft">พิมพ์เมื่อ: '+new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})+' · ระบบบันทึกผลงานนักศึกษา คณะเศรษฐศาสตร์และการลงทุน มหาวิทยาลัยกรุงเทพ</div>'+
+    '<script>window.onload=function(){window.print()};<\/script></body></html>';
+  w.document.write(html); w.document.close();
+}
+
+// ===== COOP =====
+var allCompanies = [], myCoopApps = [];
+
+var COOP_STATUS_STEPS = ['สนใจ','ส่งเอกสาร','รอการตอบรับ','ได้รับการตอบรับ','หนังสือส่งตัว','กำลังปฏิบัติงาน','เสร็จสิ้น','ไม่ผ่าน'];
+var COOP_STATUS_COLOR = {'สนใจ':'var(--blue-lt)','ส่งเอกสาร':'var(--amber-lt)','รอการตอบรับ':'var(--amber-lt)','ได้รับการตอบรับ':'var(--green-lt)','หนังสือส่งตัว':'var(--teal-lt)','กำลังปฏิบัติงาน':'var(--green-lt)','เสร็จสิ้น':'var(--purple-lt)','ไม่ผ่าน':'var(--red-lt)'};
+var COOP_STATUS_TEXT  = {'สนใจ':'var(--blue)','ส่งเอกสาร':'#b06000','รอการตอบรับ':'#b06000','ได้รับการตอบรับ':'var(--green)','หนังสือส่งตัว':'var(--teal)','กำลังปฏิบัติงาน':'var(--green)','เสร็จสิ้น':'var(--purple)','ไม่ผ่าน':'var(--red)'};
+
+function loadCoop() {
+  document.getElementById('coopGrid').innerHTML='<div class="page-spin"><div class="sp2"></div><div>กำลังโหลด...</div></div>';
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){ allCompanies=r.companies; renderCompanies(r.companies); }
+    })
+    .withFailureHandler(function(){})
+    .getCoopCompanies();
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success) myCoopApps=r.applications; })
+    .withFailureHandler(function(){})
+    .getMyCoopApplications(session.token);
+}
+
+function switchCoopTab(tab) {
+  document.querySelectorAll('#coopTabBar .filter-tab').forEach(function(t,i){
+    t.classList.toggle('active',(tab==='companies'&&i===0)||(tab==='mystatus'&&i===1));
+  });
+  document.getElementById('coopCompaniesView').style.display = tab==='companies'?'block':'none';
+  document.getElementById('coopMyStatusView').style.display  = tab==='mystatus'?'block':'none';
+  if(tab==='mystatus') renderMyCoopStatus();
+}
+
+function filterCompanies(status) {
+  document.querySelectorAll('#coopStatusFilter .filter-tab').forEach(function(t){
+    t.classList.toggle('active',(status===''&&t.textContent==='ทั้งหมด')||(status!==''&&t.textContent.indexOf(status==='open'?'เปิดรับ':'ปิดรับ')!==-1));
+  });
+  renderCompanies(status ? allCompanies.filter(function(c){ return c.status===status; }) : allCompanies);
+}
+
+function renderCompanies(companies) {
+  if(!companies.length){ document.getElementById('coopGrid').innerHTML='<div class="empty"><p>ยังไม่มีสถานประกอบการ</p></div>'; return; }
+  var appMap={};
+  myCoopApps.forEach(function(a){ appMap[a.companyId]=a; });
+  document.getElementById('coopGrid').innerHTML='<div class="item-list">'+companies.map(function(co){
+    var app=appMap[co.companyId];
+    var statusBadge=co.status==='open'
+      ? '<span style="background:var(--green-lt);color:var(--green);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600">🟢 เปิดรับ</span>'
+      : '<span style="background:var(--red-lt);color:var(--red);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600">🔴 ปิดรับ</span>';
+    var myStatus = app
+      ? '<span style="background:'+(COOP_STATUS_COLOR[app.status]||'#f1f3f4')+';color:'+(COOP_STATUS_TEXT[app.status]||'var(--muted)')+';padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600">สถานะฉัน: '+esc(app.status)+'</span>'
+      : '';
+    return '<div class="item" onclick="viewCoopDetail(\''+co.companyId+'\')">'+
+      '<div style="font-size:28px;flex-shrink:0">🏢</div>'+
+      '<div class="item-body">'+
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">'+statusBadge+myStatus+'</div>'+
+        '<div class="item-title">'+esc(co.name)+'</div>'+
+        '<div class="item-meta">'+
+          (co.position?'💼 '+esc(co.position)+' · ':'')+
+          (co.location?'📍 '+esc(co.location):'')+
+          (co.slots?' · รับ '+co.slots+' คน':'')+
+          (co.deadline?'<br>⏰ ปิดรับ '+co.deadline:'')+
+        '</div>'+
+      '</div>'+
+      '<div style="color:var(--muted);font-size:12px;flex-shrink:0">› ดู</div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+function viewCoopDetail(companyId) {
+  var co=allCompanies.find(function(x){ return x.companyId===companyId; }); if(!co) return;
+  var app=myCoopApps.find(function(a){ return a.companyId===companyId; });
+  var html='';
+  if(co.posterUrl) html+='<img src="'+co.posterUrl+'" style="width:100%;border-radius:9px;margin-bottom:14px">';
+  html+='<h2 style="font-size:17px;font-weight:700;margin-bottom:10px">'+esc(co.name)+'</h2>'+
+    '<table style="width:100%;font-size:13px;border-collapse:collapse;margin-bottom:14px">'+
+    drow2('💼 ตำแหน่ง',co.position||'-')+
+    drow2('🏭 ประเภทธุรกิจ',co.business||'-')+
+    drow2('📍 สถานที่',co.location||'-')+
+    drow2('👥 รับจำนวน',(co.slots||'-')+' คน')+
+    (co.deadline?drow2('⏰ ปิดรับสมัคร',co.deadline):'')+
+    drow2('📞 ติดต่อ',co.contact||'-')+
+    '</table>'+
+    (co.description?'<div style="font-size:13px;color:var(--muted);margin-bottom:12px;white-space:pre-line;background:var(--bg);border-radius:9px;padding:12px">'+esc(co.description)+'</div>':'')+
+    (co.requirements?'<div style="font-size:13px;font-weight:600;margin-bottom:6px">คุณสมบัติที่ต้องการ</div><div style="font-size:13px;color:var(--muted);white-space:pre-line;background:var(--bg);border-radius:9px;padding:12px;margin-bottom:14px">'+esc(co.requirements)+'</div>':'');
+  if(app){
+    var sc=COOP_STATUS_COLOR[app.status]||'#f1f3f4', tc=COOP_STATUS_TEXT[app.status]||'var(--muted)';
+    html+='<div style="background:'+sc+';border-radius:9px;padding:12px 16px;margin-bottom:14px">'+
+      '<div style="font-size:13px;font-weight:600;color:'+tc+';margin-bottom:4px">สถานะของคุณ: '+esc(app.status)+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+
+      COOP_STATUS_STEPS.map(function(s,i){
+        var done=COOP_STATUS_STEPS.indexOf(app.status)>=i&&app.status!=='ไม่ผ่าน';
+        var curr=app.status===s;
+        return '<span style="font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid '+(curr?tc:'var(--border)')+';background:'+(curr?sc:'#fff')+';color:'+(curr?tc:'var(--muted)')+'">'+s+'</span>';
+      }).join('')+
+      '</div>'+
+      (app.docUrl?'<div style="margin-top:10px"><a href="'+app.docUrl+'" target="_blank" style="color:var(--blue);font-size:13px;text-decoration:none">📄 ดูเอกสาร/หนังสือส่งตัว</a></div>':'')+
+    '</div>';
+  }
+  document.getElementById('coopDetailTitle').textContent=co.name;
+  document.getElementById('coopDetailBody').innerHTML=html;
+  var ft=document.getElementById('coopDetailFt');
+  ft.innerHTML='<button class="btn btn-outline btn-sm" onclick="closeModal(\'coopDetailModal\')">ปิด</button>';
+  if(co.status==='open' && !app){
+    ft.innerHTML+='<button class="btn btn-success btn-sm" onclick="openCoopApply(\''+co.companyId+'\',\''+esc(co.name)+'\')">🙋 สนใจ / สมัคร</button>';
+  } else if(app && app.status==='สนใจ'){
+    ft.innerHTML+='<button class="btn btn-danger btn-sm" onclick="doCancelCoop(\''+app.appId+'\')">ยกเลิก</button>';
+  }
+  document.getElementById('coopDetailModal').classList.add('open');
+}
+
+function openCoopApply(companyId, name) {
+  closeModal('coopDetailModal');
+  document.getElementById('coopApplyId').value = companyId;
+  document.getElementById('coopApplyCompanyName').textContent = '🏢 ' + name;
+  
+  // Auto-fill from profile data
+  var u = (myData && myData.user) || {} || {};
+  var nameParts = (u.fullName||'').trim().split(' ');
+  document.getElementById('caFirstName').value = nameParts[0] || '';
+  document.getElementById('caLastName').value = nameParts.slice(1).join(' ') || '';
+  document.getElementById('caNickname').value = u.nickname || '';
+  document.getElementById('caYear').value = u.yearLevel || '';
+  document.getElementById('caStudentId').value = u.studentId || '';
+  document.getElementById('coopApplyNote').value = '';
+  document.getElementById('resumePendB64').value = ''; document.getElementById('resumePendMime').value = ''; document.getElementById('resumePendName').value = '';
+  document.getElementById('resumeUpBox').classList.remove('has-file');
+  document.getElementById('resumeUpPh').style.display = ''; document.getElementById('resumeUpName').style.display = 'none';
+
+  // Auto-fill skills from skill profile
+  var sk = (mySkillProfile) || {} || {};
+  var skillParts = [];
+  if (sk.englishLevel) skillParts.push('ภาษาอังกฤษ: ' + sk.englishLevel);
+  if (sk.thirdLanguage) skillParts.push(sk.thirdLanguage + (sk.thirdLanguageLevel ? ' (' + sk.thirdLanguageLevel + ')' : ''));
+  if (sk.skills) skillParts.push(sk.skills);
+  document.getElementById('caSkills').value = skillParts.join(', ');
+  
+  // Auto-fill certs
+  var certList = (myData && myData.certifications || []).map(function(c){
+    return c.certName + (c.licenseNo ? ' (' + c.licenseNo + ')' : '');
+  }).join('\n');
+  document.getElementById('caCerts').value = certList;
+  
+  // Auto-fill activities
+  var actList = (myData && myData.activities || []).map(function(a){
+    return a.activityName + (a.organizer ? ' - ' + a.organizer : '') + (a.startDate ? ' (' + a.startDate + ')' : '');
+  }).join('\n');
+  document.getElementById('caActivities').value = actList;
+  
+  // Auto-fill awards
+  var awardList = (myData && myData.activities || []).filter(function(a){ return a.award; }).map(function(a){
+    return a.award + ' - ' + a.activityName;
+  }).join('\n');
+  document.getElementById('caAwards').value = awardList;
+  
+  document.getElementById('coopApplyModal').classList.add('open');
+}
+
+function handleResumeFile(input) {
+  if(!input.files||!input.files[0]) return; var file=input.files[0];
+  if(file.size>5*1024*1024){ toast('ไฟล์ใหญ่เกิน 5MB','error'); return; }
+  var r=new FileReader(); r.onload=function(e){
+    document.getElementById('resumePendB64').value=e.target.result.split(',')[1];
+    document.getElementById('resumePendMime').value=file.type; document.getElementById('resumePendName').value=file.name;
+    document.getElementById('resumeUpPh').style.display='none';
+    document.getElementById('resumeUpName').textContent='✓ '+file.name; document.getElementById('resumeUpName').style.display='block';
+    document.getElementById('resumeUpBox').classList.add('has-file');
+  }; r.readAsDataURL(file);
+}
+
+function doApplyCoop() {
+  var companyId = document.getElementById('coopApplyId').value;
+  var note = document.getElementById('coopApplyNote').value.trim();
+  var formData = {
+    firstName:  document.getElementById('caFirstName').value.trim(),
+    lastName:   document.getElementById('caLastName').value.trim(),
+    nickname:   document.getElementById('caNickname').value.trim(),
+    year:       document.getElementById('caYear').value.trim(),
+    studentId:  document.getElementById('caStudentId').value.trim(),
+    skills:     document.getElementById('caSkills').value.trim(),
+    certs:      document.getElementById('caCerts').value.trim(),
+    activities: document.getElementById('caActivities').value.trim(),
+    awards:     document.getElementById('caAwards').value.trim()
+  };
+  setLoad('coopApplyBtn', true);
+  google.script.run
+    .withSuccessHandler(function(r) {
+      if (!r.success) { setLoad('coopApplyBtn', false); toast(r.message, 'error'); return; }
+      var savedAppId = r.appId, b64 = v('resumePendB64'), mime = v('resumePendMime'), fname = v('resumePendName');
+      if (b64) {
+        google.script.run
+          .withSuccessHandler(function(){ setLoad('coopApplyBtn', false); closeModal('coopApplyModal'); toast('ส่งใบสมัครสำเร็จ', 'success'); loadCoop(); })
+          .withFailureHandler(function(e){ setLoad('coopApplyBtn', false); closeModal('coopApplyModal'); toast('ส่งใบสมัครสำเร็จ แต่แนบ Resume ไม่สำเร็จ: '+e.message, 'error'); loadCoop(); })
+          .uploadCoopResume(session.token, savedAppId, b64, mime, fname);
+      } else {
+        setLoad('coopApplyBtn', false); closeModal('coopApplyModal'); toast('ส่งใบสมัครสำเร็จ', 'success'); loadCoop();
+      }
+    })
+    .withFailureHandler(function(e){ setLoad('coopApplyBtn', false); toast(e.message, 'error'); })
+    .applyCoopCompany(session.token, companyId, note, formData);
+}
+function doCancelCoop(appId) {
+  if(!confirm('ยกเลิกการสมัครนี้?')) return;
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){ toast('ยกเลิกสำเร็จ','success'); closeModal('coopDetailModal'); myCoopApps=[]; loadCoop(); }
+      else toast(r.message,'error');
+    })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .cancelCoopApp(session.token, appId);
+}
+
+function renderMyCoopStatus() {
+  var el = document.getElementById('coopMyList');
+  if (!myCoopApps || !myCoopApps.length) {
+    el.innerHTML = '<div class="empty"><p>ยังไม่มีการสมัครสหกิจ</p></div>';
+    return;
+  }
+  var compMap = {};
+  (allCompanies||[]).forEach(function(c){ compMap[c.companyId] = c; });
+
+  // Compact steps for timeline (exclude 'ไม่ผ่าน'/'ไม่อนุมัติ' from main flow)
+  var STEPS = ['สนใจ','รอตรวจสอบ','อนุมัติ','ส่งเอกสาร','รอการตอบรับ','ได้รับการตอบรับ','หนังสือส่งตัว','กำลังปฏิบัติงาน','เสร็จสิ้น'];
+  var STEP_ICON = ['📋','🔎','✅','📄','⏳','✅','📨','💼','🎓'];
+  var STEP_DESC = {
+    'สนใจ': 'รออาจารย์สหกิจพิจารณาเบื้องต้น',
+    'รอตรวจสอบ': 'อาจารย์สหกิจกำลังตรวจสอบใบสมัคร',
+    'อนุมัติ': 'อาจารย์สหกิจอนุมัติแล้ว เตรียมส่งเอกสารต่อไป',
+    'ส่งเอกสาร': 'เตรียมและส่งเอกสารใบสมัคร',
+    'รอการตอบรับ': 'รอผลการพิจารณาจากสถานประกอบการ',
+    'ได้รับการตอบรับ': 'สถานประกอบการตอบรับแล้ว',
+    'หนังสือส่งตัว': 'รอรับหนังสือส่งตัวจากคณะ',
+    'กำลังปฏิบัติงาน': 'กำลังปฏิบัติงาน ณ สถานประกอบการ',
+    'เสร็จสิ้น': 'เสร็จสิ้นการปฏิบัติสหกิจแล้ว'
+  };
+
+  el.innerHTML = myCoopApps.map(function(app) {
+    var co = compMap[app.companyId] || {};
+    var isFail = app.status === 'ไม่ผ่าน' || app.status === 'ไม่อนุมัติ';
+    var curStep = isFail ? -1 : STEPS.indexOf(app.status);
+    var statusColor = isFail ? '#d93025' : (curStep >= STEPS.length-1 ? 'var(--green)' : 'var(--blue)');
+    var statusBg = isFail ? '#fce8e6' : (curStep >= STEPS.length-1 ? 'var(--green-lt)' : 'var(--blue-lt)');
+
+    // Build step timeline
+    var timelineHtml = '<div style="margin:14px 0 10px;">';
+    timelineHtml += '<div style="display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:4px;">';
+    STEPS.forEach(function(step, idx) {
+      var done = curStep > idx;
+      var active = curStep === idx;
+      var dotColor = done ? 'var(--green)' : (active ? 'var(--blue)' : '#dadce0');
+      var textColor = done ? 'var(--green)' : (active ? 'var(--blue)' : 'var(--muted)');
+      var dotBg = done ? 'var(--green)' : (active ? 'var(--blue)' : '#dadce0');
+      timelineHtml += '<div style="display:flex;flex-direction:column;align-items:center;min-width:62px;max-width:70px;">';
+      timelineHtml += '<div style="width:26px;height:26px;border-radius:50%;background:' + dotBg + ';display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0;">'
+        + (done ? '✓' : (active ? STEP_ICON[idx] : (idx+1))) + '</div>';
+      timelineHtml += '<div style="font-size:11px;color:' + textColor + ';font-weight:' + (active?'700':'400') + ';text-align:center;margin-top:3px;line-height:1.2;">' + step + '</div>';
+      timelineHtml += '</div>';
+      if (idx < STEPS.length-1) {
+        timelineHtml += '<div style="flex:1;height:2px;background:' + (done ? 'var(--green)' : '#dadce0') + ';margin-bottom:12px;min-width:4px;"></div>';
+      }
+    });
+    timelineHtml += '</div>';
+    // Status label
+    if (isFail) {
+      timelineHtml += '<div style="display:inline-block;background:#fce8e6;color:#d93025;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;margin-top:6px;">❌ ไม่ผ่านการคัดเลือก</div>';
+    } else if (curStep >= 0) {
+      timelineHtml += '<div style="font-size:13px;color:var(--muted);margin-top:6px;">📌 ' + (STEP_DESC[app.status]||app.status) + '</div>';
+    }
+    timelineHtml += '</div>';
+
+    // Note/doc section
+    var noteHtml = '';
+    if (app.note) noteHtml += '<div style="font-size:12px;color:var(--muted);margin-top:6px;padding:6px 10px;background:#f8f9fa;border-radius:6px;"><span style="font-weight:600;">💬 หมายเหตุ:</span> ' + esc(app.note) + '</div>';
+    if (app.docUrl) noteHtml += '<div style="margin-top:6px;"><a href="' + app.docUrl + '" target="_blank" class="btn btn-outline btn-sm" style="font-size:11px;">📎 ดูเอกสาร/หนังสือส่งตัว</a></div>';
+    if (app.resumeUrl) noteHtml += '<div style="margin-top:6px;"><a href="' + app.resumeUrl + '" target="_blank" class="btn btn-outline btn-sm" style="font-size:11px;">📄 Resume ที่แนบไว้</a></div>';
+    noteHtml += '<div style="margin-top:6px;"><button class="btn btn-outline btn-sm" style="font-size:11px;" onclick="openCoopDocStepsModal(\''+app.appId+'\')">📑 ขั้นตอนเอกสาร</button></div>';
+
+    return '<div class="card" style="margin-bottom:14px;padding:16px;">'
+      + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">'
+      + '<div>'
+      + '<div style="font-size:17px;font-weight:700;">' + esc(co.name||app.companyId) + '</div>'
+      + '<div style="font-size:13px;color:var(--muted);">' + esc(co.position||'') + (co.location?' &bull; '+esc(co.location):'') + '</div>'
+      + '</div>'
+      + '<span style="flex-shrink:0;background:' + statusBg + ';color:' + statusColor + ';padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;">' + esc(app.status) + '</span>'
+      + '</div>'
+      + timelineHtml
+      + noteHtml
+      + '<div style="display:flex;justify-content:flex-end;margin-top:10px;">'
+      + (app.status==='สนใจ' ? '<button class="btn btn-outline btn-sm" style="font-size:11px;color:var(--red);" onclick="doCancelCoop(\''+app.appId+'\')">ยกเลิก</button>' : '')
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+function isProfileComplete() {
+  if (!myData || !myData.user) return false;
+  var u = myData.user;
+  return !!(u.fullName && u.course && u.school && u.phone && u.email && u.howKnowBU);
+}
+
+
+// ===== HELPERS =====
+function showView(name){
+  if (name !== 'profile' && myData && !isProfileComplete()) {
+    toast('กรุณากรอกข้อมูลส่วนตัวให้ครบถ้วนก่อน', 'error');
+    name = 'profile';
+  }
+   hideViews(); document.getElementById('view'+name.charAt(0).toUpperCase()+name.slice(1)).classList.add('active'); document.querySelectorAll('.nav-tab').forEach(function(t,i){ t.classList.toggle('active',['dashboard','activities','certs','events','community','coop','appt','profile'][i]===name); }); }
+function hideViews(){ document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); }); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function setInitOrPic(picId,initId,url,init){ var pic=document.getElementById(picId); var initEl=document.getElementById(initId); var img=pic.querySelector('img'); if(img) img.remove(); if(url){ var i=document.createElement('img'); i.src=url; i.style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover'; pic.insertBefore(i,pic.firstChild); initEl.textContent=''; } else { initEl.textContent=init; } }
+function getInit(name){ var p=(name||'').trim().split(' '); return p.length>=2?p[0][0]+p[1][0]:(name||'').slice(0,2); }
+function v(id){ var el=document.getElementById(id); return el?el.value.trim():''; }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;'); }
+function setLoad(id,on){ var b=document.getElementById(id); if(!b)return; b.disabled=on; if(on){b._o=b.innerHTML;b.innerHTML='<div class="spin"></div>';} else if(b._o) b.innerHTML=b._o; }
+function toast(msg,type){ var w=document.getElementById('toastWrap'); var el=document.createElement('div'); el.className='toast '+(type||'info'); el.textContent=msg; w.appendChild(el); setTimeout(function(){ el.remove(); },3000); }
+function formatDate(s){ if(!s||s==='undefined'||s==='NaN') return ''; try{ var d=new Date(s); if(isNaN(d)) return s; return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}); } catch(e){ return s; } }
+
+// ================================================================
+//  COOP DOCUMENT STEPS (นศ.)
+// ================================================================
+function openCoopDocStepsModal(appId){
+  document.getElementById('coopDocStepsAppId').value = appId;
+  document.getElementById('coopDocStepsList').innerHTML = '<div class="page-spin"><div class="sp2"></div></div>';
+  document.getElementById('coopDocStepsModal').classList.add('open');
+  loadStuCoopDocSteps(appId);
+}
+function loadStuCoopDocSteps(appId){
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success) renderStuCoopDocSteps(r.steps); else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .getCoopDocSteps(session.token, appId);
+}
+function renderStuCoopDocSteps(steps){
+  var html = steps.map(function(s){
+    var stLabel = {waiting:'รอดำเนินการ', submitted:'ส่งแล้ว รอตรวจสอบ/รอลงนาม', signed:'อาจารย์ลงนามและส่งกลับแล้ว', approved:'อนุมัติแล้ว'}[s.status] || s.status;
+    var body = '<div class="card" style="margin-bottom:10px;padding:12px;'+(!s.unlocked?'opacity:.5':'')+'">'+
+      '<div style="font-weight:700;font-size:13px">ขั้นที่ '+s.stepOrder+'. '+esc(s.stepName)+'</div>'+
+      '<div style="font-size:12px;color:var(--muted);margin-top:2px">สถานะ: '+stLabel+'</div>';
+    if (!s.unlocked) {
+      body += '<div style="font-size:12px;color:var(--muted);margin-top:8px">🔒 รอขั้นตอนก่อนหน้าให้เสร็จก่อน</div>';
+    } else {
+      if (s.studentFileUrl) body += '<div style="margin-top:6px;font-size:12px"><a href="'+s.studentFileUrl+'" target="_blank">📎 ไฟล์ที่แนบไว้</a></div>';
+      if (s.signedFileUrl) body += '<div style="margin-top:6px;font-size:12px"><a href="'+s.signedFileUrl+'" target="_blank" style="color:var(--green)">✅ ไฟล์ที่อาจารย์ลงนามแล้ว — ดาวน์โหลด</a></div>';
+      if (s.status==='waiting' || (s.status==='submitted' && !s.needsSign)) {
+        var label = s.needsSign ? '📤 แนบร่างเอกสาร & เสนอเซ็น' : '📤 แนบไฟล์ (เช่น ใบตอบรับ) & ส่ง';
+        body += '<div style="margin-top:8px"><label class="btn btn-primary btn-sm" style="cursor:pointer">'+label+'<input type="file" style="display:none" accept=".pdf,application/pdf,image/*" onchange="handleStuDocStepFile(this,\''+s.stepId+'\')"></label></div>';
+      } else if (s.status==='submitted' && s.needsSign) {
+        body += '<div style="margin-top:8px;font-size:12px;color:var(--muted)">ส่งให้อาจารย์สหกิจลงนามแล้ว รอส่งกลับ</div>';
+      } else if (s.status==='signed' && s.needsSign) {
+        body += '<div style="margin-top:8px;font-size:12px;color:var(--green)">✅ เสร็จสมบูรณ์</div>';
+      } else if (s.status==='approved') {
+        body += '<div style="margin-top:8px;font-size:12px;color:var(--green)">✅ เสร็จสมบูรณ์</div>';
+      }
+    }
+    body += '</div>';
+    return body;
+  }).join('');
+  document.getElementById('coopDocStepsList').innerHTML = html || '<div style="color:var(--muted);font-size:13px">ไม่มีขั้นตอนเอกสาร</div>';
+}
+function handleStuDocStepFile(input, stepId){
+  if(!input.files||!input.files[0]) return; var file=input.files[0];
+  if(file.size>10*1024*1024){ toast('ไฟล์ใหญ่เกิน 10MB','error'); return; }
+  var r=new FileReader(); r.onload=function(e){
+    var b64=e.target.result.split(',')[1];
+    toast('กำลังอัปโหลด...','info');
+    google.script.run
+      .withSuccessHandler(function(res){ if(res.success){ toast('ส่งเอกสารสำเร็จ','success'); loadStuCoopDocSteps(document.getElementById('coopDocStepsAppId').value); } else toast(res.message,'error'); })
+      .withFailureHandler(function(e2){ toast(e2.message,'error'); })
+      .studentSubmitDocStep(session.token, stepId, b64, file.type, file.name);
+  }; r.readAsDataURL(file);
+}
+
+// ================================================================
+//  APPOINTMENT BOOKING (นศ. ขอนัดหมายอาจารย์สหกิจ)
+// ================================================================
+var STU_APPT_WEEKDAY_NAMES = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+var stuApptYear = 2026, stuApptMonth = 8;
+var stuApptTeacherId = '';
+var stuApptInitDone = false;
+
+function initStuAppt(){
+  if (!stuApptInitDone) {
+    stuApptInitDone = true;
+    google.script.run
+      .withSuccessHandler(function(r){
+        if (!r.success) return;
+        var sel = document.getElementById('apptStuTeacherSel');
+        sel.innerHTML = r.teachers.map(function(t){ return '<option value="'+t.teacherId+'">'+esc(t.fullName)+(t.position?' — '+esc(t.position):'')+'</option>'; }).join('');
+        stuApptTeacherId = r.teachers[0] ? r.teachers[0].teacherId : '';
+        stuLoadApptMonth();
+      })
+      .withFailureHandler(function(){})
+      .getTeachersForBooking();
+  }
+  loadStuAppointmentsList();
+}
+function stuLoadApptMonth(){
+  stuApptTeacherId = document.getElementById('apptStuTeacherSel').value;
+  document.getElementById('stuApptMonthLabel').textContent = 'เดือน '+stuApptMonth+'/'+stuApptYear;
+  if (!stuApptTeacherId) return;
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success) renderStuApptCalendar(r); })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .getTeacherAvailableMonth(stuApptTeacherId, stuApptYear, stuApptMonth);
+}
+function stuApptChangeMonth(delta){
+  stuApptMonth += delta;
+  if (stuApptMonth>12){ stuApptMonth=1; stuApptYear++; } else if (stuApptMonth<1){ stuApptMonth=12; stuApptYear--; }
+  stuLoadApptMonth();
+}
+function renderStuApptCalendar(data){
+  var daysInMonth = new Date(stuApptYear, stuApptMonth, 0).getDate();
+  var slotMap = {};
+  data.slots.forEach(function(s){ slotMap[s.date+'|'+s.time] = s; });
+  var html = '<thead><tr><th style="position:sticky;left:0;background:#f8f9fa">เวลา</th>';
+  var dateStrs = [];
+  for (var d=1; d<=daysInMonth; d++){
+    var dateStr = stuApptYear+'-'+(stuApptMonth<10?'0':'')+stuApptMonth+'-'+(d<10?'0':'')+d;
+    dateStrs.push(dateStr);
+    var wd = new Date(stuApptYear, stuApptMonth-1, d).getDay();
+    var isOff = (data.daysOff||[]).indexOf(wd)!==-1;
+    html += '<th style="min-width:32px;text-align:center;padding:4px;'+(isOff?'color:#ccc':'')+'">'+d+'<br><span style="font-size:9px">'+STU_APPT_WEEKDAY_NAMES[wd].slice(0,2)+'</span></th>';
+  }
+  html += '</tr></thead><tbody>';
+  data.slotTimes.forEach(function(time){
+    html += '<tr><td style="position:sticky;left:0;background:#f8f9fa;font-weight:600;padding:4px">'+time+'</td>';
+    dateStrs.forEach(function(dateStr, di){
+      var wd = new Date(stuApptYear, stuApptMonth-1, di+1).getDay();
+      var isOff = (data.daysOff||[]).indexOf(wd)!==-1;
+      var slot = slotMap[dateStr+'|'+time];
+      var bg='#f1f3f4', title='ไม่ว่าง', clickable=false;
+      if (isOff) { bg='#fce8e6'; title='วันหยุด'; }
+      else if (slot && slot.status==='available') { bg='#d4edda'; title='ว่าง (คลิกเพื่อขอนัดหมาย)'; clickable=true; }
+      else if (slot && slot.status==='pending') { bg='#fff3cd'; title='มีคนขอนัดไว้แล้ว รอตอบรับ'; }
+      else if (slot && slot.status==='booked') { bg='#e0e0e0'; title='ถูกจองแล้ว'; }
+      var onclick = clickable ? ' onclick="openApptNoteModal(\''+dateStr+'\',\''+time+'\')"' : '';
+      html += '<td style="text-align:center;padding:4px;cursor:'+(clickable?'pointer':'default')+';background:'+bg+'" title="'+esc(title)+'"'+onclick+'></td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('stuApptCalTable').innerHTML = html;
+}
+var _apptPendDate='', _apptPendTime='';
+function openApptNoteModal(dateStr, time){
+  _apptPendDate = dateStr; _apptPendTime = time;
+  document.getElementById('apptNoteInfo').textContent = 'วันที่ '+dateStr+' เวลา '+time+' น.';
+  document.getElementById('apptNoteInput').value = '';
+  document.getElementById('apptNoteModal').classList.add('open');
+}
+function doRequestAppointment(){
+  var note = v('apptNoteInput');
+  setLoad('apptNoteSaveBtn', true);
+  google.script.run
+    .withSuccessHandler(function(r){
+      setLoad('apptNoteSaveBtn', false);
+      if (r.success) { toast('ส่งคำขอนัดหมายแล้ว รออาจารย์ตอบรับ','success'); closeModal('apptNoteModal'); stuLoadApptMonth(); loadStuAppointmentsList(); }
+      else toast(r.message,'error');
+    })
+    .withFailureHandler(function(e){ setLoad('apptNoteSaveBtn', false); toast(e.message,'error'); })
+    .requestAppointment(session.token, stuApptTeacherId, _apptPendDate, _apptPendTime, note);
+}
+function loadStuAppointmentsList(){
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success) renderStuAppointmentsList(r.appointments); })
+    .withFailureHandler(function(){})
+    .getMyAppointments(session.token);
+}
+function renderStuAppointmentsList(list){
+  var el = document.getElementById('stuApptMyList');
+  if (!list.length) { el.innerHTML = '<div class="empty"><p>ยังไม่มีการนัดหมาย</p></div>'; return; }
+  el.innerHTML = list.map(function(a){
+    var label = a.status==='booked' ? '✅ ยืนยันแล้ว' : '⏳ รอตอบรับ';
+    return '<div class="card" style="padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+      '<div><div style="font-weight:600;font-size:13px">'+esc(a.teacherName)+'</div><div style="font-size:12px;color:var(--muted)">'+a.date+' เวลา '+a.time+' น.</div></div>'+
+      '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px">'+label+'</span>'+
+      '<button class="btn btn-outline btn-sm" style="font-size:11px;color:var(--red)" onclick="doCancelAppointment(\''+a.slotId+'\')">ยกเลิก</button></div>'+
+    '</div>';
+  }).join('');
+}
+function doCancelAppointment(slotId){
+  if (!confirm('ยกเลิกนัดหมายนี้?')) return;
+  google.script.run
+    .withSuccessHandler(function(r){ if(r.success){ toast('ยกเลิกแล้ว','success'); stuLoadApptMonth(); loadStuAppointmentsList(); } else toast(r.message,'error'); })
+    .withFailureHandler(function(e){ toast(e.message,'error'); })
+    .cancelMyAppointment(session.token, slotId);
+}
+</script>
+</body>
+</html>
