@@ -54,6 +54,14 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
   .app-body{margin-left:0}
   .hamburger-btn{display:flex}
 }
+@media (max-width:640px){
+  .topbar{padding:0 10px;gap:6px;overflow-x:visible}
+  .topbar-title{font-size:12.5px}
+  .topbar-title span{display:none}
+  .admin-badge{display:none}
+  .topbar-export-btn{display:none}
+  .topbar-btn{padding:5px 9px;font-size:11px}
+}
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .stat-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
@@ -223,10 +231,10 @@ tr:hover td{background:#fafafa}
         <div id="notifList" style="padding:8px;"></div>
       </div>
     </div>
-    <button class="topbar-btn" onclick="exportAllPDF()">📄 PDF รวม</button>
-    <button class="topbar-btn" onclick="exportCSV('students')">⬇ นักศึกษา</button>
-    <button class="topbar-btn" onclick="exportCSV('activities')">⬇ กิจกรรม</button>
-    <button class="topbar-btn" onclick="exportCSV('certifications')">⬇ Cert</button>
+    <button class="topbar-btn topbar-export-btn" onclick="exportAllPDF()">📄 PDF รวม</button>
+    <button class="topbar-btn topbar-export-btn" onclick="exportCSV('students')">⬇ นักศึกษา</button>
+    <button class="topbar-btn topbar-export-btn" onclick="exportCSV('activities')">⬇ กิจกรรม</button>
+    <button class="topbar-btn topbar-export-btn" onclick="exportCSV('certifications')">⬇ Cert</button>
     <button class="topbar-btn" onclick="doAdminLogout()">ออก</button>
   </div>
   <div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()"></div>
