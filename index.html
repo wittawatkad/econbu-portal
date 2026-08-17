@@ -27,7 +27,10 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .auth-logo .badge{width:58px;height:58px;background:linear-gradient(135deg,#22c55e,#0f9d58);border-radius:16px;display:flex;align-items:center;justify-content:center;color:#06301f;font-size:23px;font-weight:800;margin:0 auto 12px;box-shadow:0 8px 24px rgba(34,197,94,.35)}
 .auth-logo h1{font-size:19px;font-weight:700;margin-bottom:4px;color:#fff}
 .auth-logo p{font-size:13px;color:rgba(255,255,255,.6)}
-.auth-card{background:rgba(255,255,255,.98);border-radius:20px;border:1px solid rgba(255,255,255,.12);padding:30px 26px;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:0 24px 60px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.1)}
+.auth-card{background:rgba(255,255,255,.98);border-radius:20px;border:1px solid rgba(255,255,255,.12);padding:30px 26px;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:0 24px 60px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.1);animation:authIn .5s cubic-bezier(.2,.8,.2,1)}
+.auth-logo{animation:authIn .5s cubic-bezier(.2,.8,.2,1)}
+.role-tabs{animation:authIn .5s cubic-bezier(.2,.8,.2,1) .05s backwards}
+@keyframes authIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px}
 .auth-tab{flex:1;padding:9px;text-align:center;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
 .auth-tab.active{color:#0f9d58;border-bottom-color:#0f9d58}
@@ -206,6 +209,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .howknow-cb input[type=checkbox]{accent-color:var(--blue);width:15px;height:15px;flex-shrink:0}
 </style>
 <script src="api-shim.js"></script>
+<script src="form-draft.js"></script>
 </head>
 <body>
 
@@ -861,10 +865,12 @@ window.onload = function() {
 };
 
 // ===== AUTH (เหมือนเดิม) =====
+var REGISTER_DRAFT_FIELDS = ['regId','regFirst','regLast','regEmail'];
 function switchAuth(t) {
   document.querySelectorAll('.auth-tab').forEach(function(el,i){ el.classList.toggle('active',(t==='login'&&i===0)||(t==='register'&&i===1)); });
   document.getElementById('sLogin').classList.toggle('active', t==='login');
   document.getElementById('sRegister').classList.toggle('active', t==='register');
+  if (t==='register' && window.FormDraft) { FormDraft.restore('register', REGISTER_DRAFT_FIELDS); FormDraft.watch('register', REGISTER_DRAFT_FIELDS); }
 }
 function goToAdminLogin(){
   var base = window.location.href.split('?')[0];
@@ -891,7 +897,7 @@ function doRegister() {
   if(!ok){ err.textContent='กรุณากรอกข้อมูลให้ครบ'; err.style.display='block'; return; }
   setLoad('regBtn',true);
   google.script.run
-    .withSuccessHandler(function(r){ setLoad('regBtn',false); if(r.success){ saveSession(r); showApp(); loadData(); } else { err.textContent=r.message; err.style.display='block'; } })
+    .withSuccessHandler(function(r){ setLoad('regBtn',false); if(r.success){ if(window.FormDraft) FormDraft.clear('register'); saveSession(r); showApp(); loadData(); } else { err.textContent=r.message; err.style.display='block'; } })
     .withFailureHandler(function(e){ setLoad('regBtn',false); err.textContent=e.message; err.style.display='block'; })
     .register({ studentId:fid, password:pw, fullName:fname+' '+lname, email:email });
 }
@@ -1401,6 +1407,7 @@ function doChangePw() {
 // ===== ACT MODAL (เหมือนเดิม) =====
 var selectedTeammates = [];
 var teammateSearchTimer = null;
+var ACT_DRAFT_FIELDS = ['actType','actName','actOrg','actLevel','actAward','actAdvisor','actStart','actEnd','actLoc','actDetail'];
 function openActModal(actId) {
   clearActForm();
   document.getElementById('actModalTitle').textContent = actId?'แก้ไขกิจกรรม':'เพิ่มกิจกรรม';
@@ -1408,7 +1415,10 @@ function openActModal(actId) {
   if(actId){
     var a=(myData.activities||[]).find(function(x){ return x.actId===actId; });
     if(a){ document.getElementById('actType').value=a.type||''; document.getElementById('actName').value=a.activityName||''; document.getElementById('actOrg').value=a.organizer||''; document.getElementById('actLevel').value=a.level||''; document.getElementById('actAward').value=a.award||''; document.getElementById('actStatus').value=a.status||'เสร็จสิ้นแล้ว'; document.getElementById('actAdvisor').value=a.advisorName||''; document.getElementById('actStart').value=a.startDate||''; document.getElementById('actEnd').value=a.endDate||''; document.getElementById('actLoc').value=a.location||''; document.getElementById('actDetail').value=a.detail||''; document.getElementById('actTeammateNote').value=a.teammateNote||''; selectedTeammates=(a.teammates||[]).slice(); renderTeammateChips(); if(a.photoUrl){ document.getElementById('actUpBox').classList.add('has-file'); document.getElementById('actUpName').textContent='✓ มีรูปอยู่แล้ว'; document.getElementById('actUpName').style.display='block'; document.getElementById('actUpPh').style.display='none'; } }
+  } else if (window.FormDraft) {
+    FormDraft.restore('activity', ACT_DRAFT_FIELDS);
   }
+  if (window.FormDraft) FormDraft.watch('activity', ACT_DRAFT_FIELDS);
   document.getElementById('actModal').classList.add('open');
 }
 function closeActModal(){ document.getElementById('actModal').classList.remove('open'); }
@@ -1469,10 +1479,10 @@ function doSaveAct() {
       var savedId=r.actId, b64=v('actPendB64'), mime=v('actPendMime'), fname=v('actPendName');
       if(b64){
         google.script.run
-          .withSuccessHandler(function(ur){ setLoad('actSaveBtn',false); act.actId=savedId; act.photoUrl=ur.success?ur.url:''; updateLocalAct(actId,act); closeActModal(); renderAll(); toast(actId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); })
+          .withSuccessHandler(function(ur){ setLoad('actSaveBtn',false); if(window.FormDraft) FormDraft.clear('activity'); act.actId=savedId; act.photoUrl=ur.success?ur.url:''; updateLocalAct(actId,act); closeActModal(); renderAll(); toast(actId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); })
           .withFailureHandler(function(e){ setLoad('actSaveBtn',false); toast(e.message,'error'); })
           .uploadPhoto(session.token,b64,mime,fname,'activity',savedId);
-      } else { setLoad('actSaveBtn',false); act.actId=savedId; updateLocalAct(actId,act); closeActModal(); renderAll(); toast(actId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); }
+      } else { setLoad('actSaveBtn',false); if(window.FormDraft) FormDraft.clear('activity'); act.actId=savedId; updateLocalAct(actId,act); closeActModal(); renderAll(); toast(actId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); }
     })
     .withFailureHandler(function(e){ setLoad('actSaveBtn',false); toast(e.message,'error'); })
     .saveActivity(session.token,act);
@@ -1481,6 +1491,7 @@ function updateLocalAct(oldId,act){ if(oldId){ var idx=(myData.activities||[]).f
 function confirmDelAct(actId,name){ if(!confirm('ลบกิจกรรม "'+name+'" ?')) return; google.script.run.withSuccessHandler(function(r){ if(r.success){ myData.activities=myData.activities.filter(function(a){ return a.actId!==actId; }); renderAll(); toast('ลบสำเร็จ','success'); } else toast(r.message,'error'); }).withFailureHandler(function(e){ toast(e.message,'error'); }).deleteActivity(session.token,actId); }
 
 // ===== CERT MODAL (เหมือนเดิม) =====
+var CERT_DRAFT_FIELDS = ['certType','certName','certLicNo','certIssuedBy','certIssuedDate','certExpiryDate','certStatus','certDetail'];
 function openCertModal(certId) {
   clearCertForm();
   document.getElementById('certModalTitle').textContent = certId?'แก้ไข Certification':'เพิ่ม Certification';
@@ -1488,7 +1499,10 @@ function openCertModal(certId) {
   if(certId){
     var c=(myData.certifications||[]).find(function(x){ return x.certId===certId; });
     if(c){ document.getElementById('certType').value=c.certType||''; document.getElementById('certName').value=c.certName||''; document.getElementById('certLicNo').value=c.licenseNo||''; document.getElementById('certIssuedBy').value=c.issuedBy||''; document.getElementById('certIssuedDate').value=c.issuedDate||''; document.getElementById('certExpiryDate').value=c.expiryDate||''; document.getElementById('certStatus').value=c.status||''; document.getElementById('certDetail').value=c.detail||''; if(c.photoUrl){ document.getElementById('certUpBox').classList.add('has-file'); document.getElementById('certUpName').textContent='✓ มีรูปอยู่แล้ว'; document.getElementById('certUpName').style.display='block'; document.getElementById('certUpPh').style.display='none'; } }
+  } else if (window.FormDraft) {
+    FormDraft.restore('cert', CERT_DRAFT_FIELDS);
   }
+  if (window.FormDraft) FormDraft.watch('cert', CERT_DRAFT_FIELDS);
   document.getElementById('certModal').classList.add('open');
 }
 function closeCertModal(){ document.getElementById('certModal').classList.remove('open'); }
@@ -1510,10 +1524,10 @@ function doSaveCert() {
       var savedId=r.certId, b64=v('certPendB64'), mime=v('certPendMime'), fname=v('certPendName');
       if(b64){
         google.script.run
-          .withSuccessHandler(function(ur){ setLoad('certSaveBtn',false); cert.certId=savedId; cert.photoUrl=ur.success?ur.url:''; updateLocalCert(certId,cert); closeCertModal(); renderAll(); toast(certId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); })
+          .withSuccessHandler(function(ur){ setLoad('certSaveBtn',false); if(window.FormDraft) FormDraft.clear('cert'); cert.certId=savedId; cert.photoUrl=ur.success?ur.url:''; updateLocalCert(certId,cert); closeCertModal(); renderAll(); toast(certId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); })
           .withFailureHandler(function(e){ setLoad('certSaveBtn',false); toast(e.message,'error'); })
           .uploadPhoto(session.token,b64,mime,fname,'cert',savedId);
-      } else { setLoad('certSaveBtn',false); cert.certId=savedId; updateLocalCert(certId,cert); closeCertModal(); renderAll(); toast(certId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); }
+      } else { setLoad('certSaveBtn',false); if(window.FormDraft) FormDraft.clear('cert'); cert.certId=savedId; updateLocalCert(certId,cert); closeCertModal(); renderAll(); toast(certId?'แก้ไขสำเร็จ':'เพิ่มสำเร็จ','success'); }
     })
     .withFailureHandler(function(e){ setLoad('certSaveBtn',false); toast(e.message,'error'); })
     .saveCert(session.token,cert);
