@@ -885,8 +885,7 @@ function switchAuth(t) {
   if (t==='register' && window.FormDraft) { FormDraft.restore('register', REGISTER_DRAFT_FIELDS); FormDraft.watch('register', REGISTER_DRAFT_FIELDS); }
 }
 function goToAdminLogin(){
-  var base = window.location.href.split('?')[0];
-  window.location.href = base + '?page=admin';
+  window.location.href = 'admin.html';
 }
 function doLogin() {
   var id=v('loginId'), pw=v('loginPw');

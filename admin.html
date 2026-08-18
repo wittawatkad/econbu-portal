@@ -31,7 +31,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);fon
 .admin-badge{background:var(--purple);color:#fff;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
 .topbar-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:4px 10px;border-radius:6px;font-family:Sarabun,sans-serif;font-size:12px;cursor:pointer;white-space:nowrap}
 .topbar-btn:hover{background:rgba(255,255,255,.2)}
-.app-body{max-width:1100px;margin:0 auto;width:100%;padding:20px 14px 60px}
+.app-body{width:100%;padding:20px 24px 60px}
 /* ===== แถบนำทางด้านซ้าย (sidebar) โทนเขียวเข้ม แทนแท็บด้านบนแบบเดิม ===== */
 :root{ --sb-bg:#0e3b2b; --sb-bg2:#124a36; --sb-text:rgba(255,255,255,.72); --sb-accent:#22c55e; }
 .sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}
@@ -1054,7 +1054,7 @@ function doForceChangePassword(){
 }
 
 function doAdminLogout(){ sessionStorage.removeItem(AK); adminToken=null; window.adminIdentity=null; document.getElementById('shell').classList.remove('active'); document.getElementById('loginWrap').style.display='flex'; }
-function goToStudentLogin(){ window.location.href = window.location.href.split('?')[0]; }
+function goToStudentLogin(){ window.location.href = 'index.html'; }
 function showShell(){ document.getElementById('loginWrap').style.display='none'; document.getElementById('shell').classList.add('active'); startNotifPolling(); }
 
 // ===== NOTIFICATIONS =====
