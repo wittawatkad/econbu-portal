@@ -26,7 +26,7 @@
     getMyAppointments: 8000, adminGetMyAppointments: 6000,
     adminGetAll: 8000, adminGetTeacherList: 15000, adminGetCoopCompanies: 10000,
     adminGetCoopTeachers: 15000, adminGetAllCoopApplications: 8000,
-    adminGetRecentActivity: 4000, adminGetEventStats: 8000
+    adminGetRecentActivity: 4000, adminGetEventStats: 8000, adminGetStudentFull: 20000
   };
 
   var _cache = {};      // key -> {t, data}

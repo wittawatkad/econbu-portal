@@ -197,6 +197,7 @@ tr:hover td{background:#fafafa}
     <div class="field"><label>Username อาจารย์ (เว้นว่างถ้าเข้าด้วยรหัสผู้ดูแลหลัก)</label><input type="text" id="adminUser" placeholder="เช่น wittawat.k" autocapitalize="off" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
     <div class="field"><label>รหัสผ่าน</label><input type="password" id="adminPw" onkeydown="if(event.key==='Enter')doAdminLogin()"></div>
     <div id="loginErr" style="color:var(--red);font-size:13px;margin-bottom:10px;display:none"></div>
+    <button class="btn btn-purple" style="width:100%;display:none" id="retryConnBtn" onclick="fetchIdentityThenShow()">🔄 ลองเชื่อมต่อใหม่</button>
     <button class="btn btn-purple" style="width:100%" id="loginBtn" onclick="doAdminLogin()">เข้าสู่ระบบ</button>
     <div style="text-align:center;margin-top:14px"><a href="javascript:void(0)" onclick="goToStudentLogin()" style="font-size:12px;color:var(--muted);text-decoration:none">🎓 กลับหน้านักศึกษา</a></div>
   </div>
@@ -983,7 +984,9 @@ window.adminIdentity = null;
 window.myTeacherGroups = {};
 
 window.onload = function() {
-  var s = sessionStorage.getItem(AK);
+  var s = null;
+  try { s = localStorage.getItem(AK); } catch(e) {}
+  if (!s) s = sessionStorage.getItem(AK);
   if(s){ adminToken=s; fetchIdentityThenShow(); }
 };
 
@@ -996,7 +999,7 @@ function doAdminLogin() {
   function onLoginResult(r){
     setLoad('loginBtn',false);
     if(r.success){
-      adminToken=r.token; sessionStorage.setItem(AK,adminToken);
+      adminToken=r.token; sessionStorage.setItem(AK,adminToken); try{localStorage.setItem(AK,adminToken);}catch(e){}
       window.adminIdentity = { isSuper:r.isSuper, teacherId:r.teacherId, fullName:r.fullName, mustChangePassword:r.mustChangePassword };
       afterLoginSetup();
     } else { err.textContent=r.message; err.style.display='block'; }
@@ -1008,13 +1011,23 @@ function doAdminLogin() {
   }
 }
 
-function fetchIdentityThenShow(){
+function fetchIdentityThenShow(retryCount){
+  retryCount = retryCount || 0;
   google.script.run
     .withSuccessHandler(function(r){
       if (r && r.success) { window.adminIdentity = r; afterLoginSetup(); }
-      else { doAdminLogout(); }
+      else { doAdminLogout(); } // server explicitly rejected the token -- it really is invalid
     })
-    .withFailureHandler(function(){ doAdminLogout(); })
+    .withFailureHandler(function(e){
+      // network/transient failure (not a rejection) -- retry instead of wiping a possibly-still-valid session
+      if (retryCount < 2) { setTimeout(function(){ fetchIdentityThenShow(retryCount+1); }, 1200); return; }
+      console.warn('[auth] getAdminIdentity failed after retries, keeping session for manual retry:', e);
+      document.getElementById('loginWrap').style.display='flex';
+      document.getElementById('retryConnBtn').style.display='block';
+      var err=document.getElementById('loginErr');
+      err.textContent='เชื่อมต่อไม่สำเร็จ กด "ลองเชื่อมต่อใหม่" (ไม่ต้องกรอกรหัสผ่านซ้ำ เซสชันยังอยู่)';
+      err.style.display='block';
+    })
     .getAdminIdentity(adminToken);
 }
 
@@ -1053,7 +1066,7 @@ function doForceChangePassword(){
     .teacherChangePassword(adminToken, p1);
 }
 
-function doAdminLogout(){ sessionStorage.removeItem(AK); adminToken=null; window.adminIdentity=null; document.getElementById('shell').classList.remove('active'); document.getElementById('loginWrap').style.display='flex'; }
+function doAdminLogout(){ sessionStorage.removeItem(AK); try{localStorage.removeItem(AK);}catch(e){} adminToken=null; window.adminIdentity=null; document.getElementById('shell').classList.remove('active'); document.getElementById('loginWrap').style.display='flex'; }
 function goToStudentLogin(){ window.location.href = 'index.html'; }
 function showShell(){ document.getElementById('loginWrap').style.display='none'; document.getElementById('shell').classList.add('active'); startNotifPolling(); }
 
@@ -1577,7 +1590,7 @@ function renderStudents(users) {
     else if(grpLabel==='อื่นๆ'){grpClass='grp-other';grpIcon='&#128204; ';}
     var grpBadge='<span class="grp-badge '+grpClass+'">'+(grpLabel?grpIcon+esc(grpLabel):'&mdash; ไม่มีกลุ่ม')+'</span>';
     html+='<tr>';
-    html+='<td style="cursor:pointer" onclick="viewStudent(this.dataset.id)" data-id="'+esc(u.studentId)+'"><div style="display:flex;align-items:center;gap:8px"><div class="avatar" id="av_'+esc(u.studentId)+'">'+init+'</div>';
+    html+='<td style="cursor:pointer" onclick="viewStudent(this.dataset.id)" onmouseenter="prefetchStudent(this.dataset.id)" data-id="'+esc(u.studentId)+'"><div style="display:flex;align-items:center;gap:8px"><div class="avatar" id="av_'+esc(u.studentId)+'">'+init+'</div>';
     html+='<div><div style="font-weight:600;font-size:14px;color:var(--blue)">'+esc(u.fullName)+'</div><div style="font-size:12px;color:var(--muted)">nickname: '+esc(u.nickname)+'</div>'+complBadge+'</div></div></td>';
     html+='<td style="font-family:monospace;font-size:13px">'+esc(u.studentId)+'</td>';
     html+='<td>'+cb+'</td>';
@@ -1632,6 +1645,12 @@ function filterStu(){
   renderStudents(list);
 }
 
+var _prefetchedStu = {};
+function prefetchStudent(sid) {
+  if (!sid || !adminToken || _prefetchedStu[sid]) return;
+  _prefetchedStu[sid] = true;
+  google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).adminGetStudentFull(adminToken, sid);
+}
 function viewStudent(sid) {
   if (!sid) { console.error('[viewStudent] missing studentId'); toast('ไม่พบรหัสนักศึกษา','error'); return; }
   if (!adminToken) { console.error('[viewStudent] adminToken missing — not logged in?'); toast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่','error'); return; }
